@@ -1,0 +1,55 @@
+{
+  "counts": {
+    "burrows_fornax_3d": 27,
+    "eos_cross_study_benchmarks": 39,
+    "ertl16_calibration": 5,
+    "maltsev25_3d": 29,
+    "maltsev25_mco_recipes": 18,
+    "oo11_initial": 49,
+    "oo11_nonrot": 45,
+    "oo11_rotating": 56,
+    "schneider20_progenitors": 6
+  },
+  "local_source_archive_sha256": {
+    "1010.5550.tar.gz": "ab2d37934d507cfbb5a3d265945e089011adee54acdbf54fde473b1b5cd4d8d1",
+    "1503.07522.tar.gz": "590609aba57dc350532a0d544a751e3de8cfc5f94c0760b532d478a1985a32ce",
+    "1912.03328.tar.gz": "9c85347caa4d9e802f01e72941a3b87120494ebf84e87cd5e2ab14ec202da9b8",
+    "2001.10434.tar.gz": "2e0ed2eb3ba51a15d20b513275e4996e7e83820413abdbdc2f400bf088746181",
+    "2006.08360.tar.gz": "c43a119cd570f05f68057855f65d983a673d76f3831604ef118900e4146952d0",
+    "2308.05798.tar.gz": "f735a0b836d4cdb0a31eb731b8ce9528041aa0a1427c6ab6581b7a978b6cf9bd",
+    "2412.07831.tar.gz": "679ccebdad75e186889d8b5cf44bbd6e6ff8dbb1bea67cbcc563fdf815d01003",
+    "2501.06784.tar.gz": "a32e9f3702b7e7737815916cebf98201b52fe331e95c1c6ebb8aa0d8722cb2d2",
+    "2502.14836.tar.gz": "7a7665ccb9b960e0b5b813d8a83dd43b5865142c89062919e7c96d29e1365ee3",
+    "2503.23856.tar.gz": "2409e3d6328cca20ee725f26554c1ecf5781c815c48ecfa23fb7632bf566e592",
+    "2602.09025.tar.gz": "726d9f316fc5e0cd896c55de65fdf7512c4c8137e543af328453ae19955a7d37",
+    "2605.01405.tar.gz": "ce859f26eadcefaf0c9cfdaa24167ba6069a8fb2847ece5980d0823f047b3cc0",
+    "2608.05582.tar.gz": "98581605217a90526d044f4eff59c22ebd8d6b363898a0c50c995a0290537f5c",
+    "2608.18198.tar.gz": "b156d931c382786c1a3a61aba53c7edd36956be59c62b830a3a3a6c3f66e754e",
+    "2612.02774.tar.gz": "12fb882c2cba4c26ff9c2412a73df8c8a712be34c2a5126aed1554e57dac4aa1",
+    "2612.13847.tar.gz": "fe221443970140e9adcccc954bee7060eb2d9bafe023b1342d7156b42ee7d32e",
+    "maltsev_explodability_v1.1.0.zip": "9be9777559b2cf24542fe63f1c724d4e8cd339049575cb67d8302bbca571cc8c",
+    "zenodo_2594051_compact.zip": "61f14f256489d1f669d36aa19431588b2008b8f14019687bb1405184852dd3c2",
+    "zenodo_3839747_kepler.tar.gz": "a0ac35a984acdbe433faa43d9e92477f14ad4024c4864b78f59f080be7a3235f"
+  },
+  "patton_sukhbold_2020": {
+    "M_CO_range": [
+      2.5,
+      10.0
+    ],
+    "X_C_range": [
+      0.05,
+      0.5
+    ],
+    "license": "CC-BY-4.0",
+    "n_M_CO": 76,
+    "n_X_C": 46,
+    "n_total": 3496,
+    "source": "Patton & Sukhbold (2020), MNRAS 499, 2803; Zenodo 10.5281/zenodo.3839747",
+    "source_file_sha256": {
+      "Kepler_M4_table.dat": "f0a7d5efbbc9f70dd8e5ae9db9d76acf507cabf7604f7ae695b78db298f8b844",
+      "Kepler_Mfe_table.dat": "1b83393de746c0420fa7d9c52fc6bdc8878374ae85bbb28b2e3891ba0d472067",
+      "Kepler_Xi_table.dat": "1027291feb1442b8aa176ac2244c37b438c96dcdea44f5ef9e5da229c49d7f85",
+      "Kepler_mu4_table.dat": "b10109257ab72658bcacb6b1ebcc7778d80274e2f4f3bfe9b658735f659c4335"
+    }
+  }
+}

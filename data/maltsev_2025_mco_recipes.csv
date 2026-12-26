@@ -1,0 +1,19 @@
+table,Z,MT_class,M_CO_1,M_CO_2,M_CO_3,M_CO_NS_1,M_CO_NS_2
+Tab:mco-failed-succZ,Zsun,Single,6.6,7.2,13.0,,
+Tab:mco-failed-succZ,Zsun,Case C,6.6,7.1,13.2,,
+Tab:mco-failed-succZ,Zsun,Case Bl,7.7,8.3,15.2,,
+Tab:mco-failed-succZ,Zsun,Case Be,7.8,8.3,15.3,,
+Tab:mco-failed-succZ,Zsun,Case A,7.4,8.4,15.4,,
+Tab:mco-failed-succZ10,Zsun_div_10,Single,6.1,6.6,12.9,,
+Tab:mco-failed-succZ10,Zsun_div_10,Case C,6.3,7.1,12.3,,
+Tab:mco-failed-succZ10,Zsun_div_10,Case Bl,7.0,7.9,14.0,,
+Tab:mco-failed-succZ10,Zsun_div_10,Case Be,6.9,7.9,13.5,,
+Tab:mco-failed-succZ10,Zsun_div_10,Case A,6.9,7.4,13.7,,
+Tab:ns-wind,Zsun,Single,,,,9,10.2
+Tab:ns-wind,Zsun,Case C,,,,9.6,10.7
+Tab:ns-wind,Zsun,Case B,,,,9.9,10.3
+Tab:ns-wind,Zsun,Case A,,,,11.1,12.1
+Tab:ns-wind2,Zsun_div_10,Single,,,,7.4,11
+Tab:ns-wind2,Zsun_div_10,Case C,,,,8.9,9.5
+Tab:ns-wind2,Zsun_div_10,Case B,,,,9.3,10.3
+Tab:ns-wind2,Zsun_div_10,Case A,,,,10.4,11.1
