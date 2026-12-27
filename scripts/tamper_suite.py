@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adversarial tamper suite (16 targeted mutations) for PC-012791 verification.
+"""Adversarial tamper suite (18 targeted mutations) for PC-012791 verification.
 
 Each test copies `repo/` data/results or mutates a copy in an isolated temporary
 directory and verifies that `scripts/verify_all.py` (or the strict certificate
@@ -42,13 +42,15 @@ def verify_summary_invariants(summary: dict, data_dir: Path) -> None:
     if abs(u75["lambda_ratio"] - (1.146 / 0.879)) > 1e-4:
         raise AssertionError("T1 u75 bounce distortion mismatch")
 
-    # 3. Theorem 2 Leibniz identity & Rusakov+2026 ratio
-    t2 = summary["section_1_analytic_theorems"]["theorem2_competing_eos_race"]
-    if not t2["sympy_leibniz_verified"]:
-        raise AssertionError("T2 Leibniz identity flag tampered")
-    e_rat = float(t2["quantitative_ratios"]["rusakov26_s9_E_DD2_over_SFHo"]["lower"])
+    # 3. Heuristic Decomposition 2 (formerly Theorem 2) Leibniz identity & Rusakov+2026 ratio
+    h2 = summary["section_1_analytic_theorems"]["heuristic_2_competing_eos_decomposition"]
+    if h2["is_theorem"] is not False or h2["establishes_channel_range_shifts"] is not False:
+        raise AssertionError("H2 overstated as a theorem")
+    if not h2["sympy_leibniz_identity_verified"]:
+        raise AssertionError("H2 Leibniz identity flag tampered")
+    e_rat = float(h2["quantitative_ratios"]["rusakov26_s9_E_DD2_over_SFHo"]["lower"])
     if not (0.650 < e_rat < 0.651):
-        raise AssertionError(f"T2 s9 E_DD2/E_SFHo mismatch: {e_rat}")
+        raise AssertionError(f"H2 s9 E_DD2/E_SFHo mismatch: {e_rat}")
 
     # 4. Theorem 3 Maltsev hyperbola asymptote exact fraction
     t3 = summary["section_1_analytic_theorems"]["theorem3_maltsev_hyperbola"]
@@ -131,18 +133,53 @@ def verify_summary_invariants(summary: dict, data_dir: Path) -> None:
     check_cert("Maltsev_3D_xi25_mu4M4_mu4_all27", ["xi_2p5", "mu4M4", "mu4"])
     check_cert("Maltsev_5D_full_all27", ["M_CO_Msun", "xi_2p5", "s_c_kB", "mu4M4", "mu4"])
 
-    # 7. PS20 grid exact size & Errata E1 verification
+    # 7. PS20 grid exact size, Eq. (6) k1=0.005 intercept regression check, & Erratum E1 verification
     s3 = summary["section_3_patton_sukhbold_2020_grid"]
     if s3["n_grid"] != 3496:
         raise AssertionError("PS20 grid size mismatch")
     with (data_dir / "patton_sukhbold_2020_grid.csv").open(encoding="utf-8", newline="") as fh:
-        n_ps = sum(1 for _ in csv.DictReader(fh))
-    if n_ps != 3496:
+        ps_rows = list(csv.DictReader(fh))
+    if len(ps_rows) != 3496:
         raise AssertionError("PS20 CSV row count tampered")
+    sb = s3["maltsev_sc_interval_bounds"]
+    eq6_conv = sb["paper_eq6_convention"]
+    if eq6_conv["k1_intercept"] != 0.005 or eq6_conv["k2_slope"] != 0.420:
+        raise AssertionError(f"Paper Eq. (6) k1/k2 convention tampered: {eq6_conv}")
+    # Direct recomputation regression check: k_int=0.005, k_slope=0.420 vs Zenodo k_int=0.005, k_slope=0.421
+    def _m_fail(mco: float, xi: float, sc: float, mu4m4: float, mu4: float, *, k_slope: float, k_int: float) -> int:
+        ff1, ff2 = [], []
+        unclass = True
+        if mco > 16.2 or xi > 0.544 or sc > 1.169:
+            ff2.append(0); ff = 0; unclass = False
+        if mco < 5.6 or xi < 0.314 or sc < 0.988:
+            ff1.append(1); ff = 1; unclass = False
+        if (bool(ff1) and bool(ff2)) or unclass:
+            if mu4m4 > 0.421:
+                ff = 0
+            elif mu4m4 < 0.247:
+                ff = 1
+            elif k_int + k_slope * mu4m4 - mu4 > 0:
+                ff = 0
+            else:
+                ff = 1
+        return 1 - ff
+    recomp_flips = sum(
+        _m_fail(float(r["M_CO_Msun"]), float(r["xi_2p5"]), 1.05, float(r["M4_Msun"]) * float(r["mu4"]), float(r["mu4"]), k_slope=0.421, k_int=0.005)
+        != _m_fail(float(r["M_CO_Msun"]), float(r["xi_2p5"]), 1.05, float(r["M4_Msun"]) * float(r["mu4"]), float(r["mu4"]), k_slope=eq6_conv["k2_slope"], k_int=eq6_conv["k1_intercept"])
+        for r in ps_rows
+    )
+    if sb["flips_paper_eq6_verbatim_vs_zenodo"] != 4 or recomp_flips != 4:
+        raise AssertionError(f"PS20 Eq. (6) flip count mismatch: summary={sb['flips_paper_eq6_verbatim_vs_zenodo']} recomp={recomp_flips}")
     e1 = [e for e in summary["section_5_primary_literature_errata"] if e["id"] == "E1"][0]
     m_o_05 = float(e1["computed"]["M_O_at_0p5"]["lower"])
     if not (3.328 < m_o_05 < 3.329):
         raise AssertionError(f"Erratum E1 M_O(0.5) tampered: {m_o_05}")
+    m_ej_lb = float(e1["computed"]["M_ej_lb_at_XO0p7"]["lower"])
+    m_co_ns = float(e1["computed"]["M_CO_lb_with_Mrem_1p2"]["lower"])
+    if not (7.930 < m_ej_lb < 7.932) or not (9.130 < m_co_ns < 9.132):
+        raise AssertionError(f"Erratum E1 M_ej/M_CO tampered: M_ej={m_ej_lb}, M_CO={m_co_ns}")
+    if e1["computed"]["inside_8p4_to_12p4_window"] is not True or e1["computed"]["falls_below_8p4"] is not False:
+        raise AssertionError("Erratum E1 window conclusion tampered")
 
     # 8. Maltsev 29-model accuracy matches majority class AND CSV directly (catches ANY label flip!)
     ev29 = summary["section_4_3d_benchmarks_and_separability"]["maltsev25_29_eval"]
@@ -205,14 +242,14 @@ def run_tamper_tests() -> None:
                 r["lambda_ratio"] = 1.000
     tests.append(("T03_corrupt_u75_lambda", make_mut(t03)))
 
-    # 4. Corrupt Theorem 2 Leibniz flag
+    # 4. Corrupt Heuristic Decomposition 2 Leibniz flag
     def t04(d, dd):
-        d["section_1_analytic_theorems"]["theorem2_competing_eos_race"]["sympy_leibniz_verified"] = False
-    tests.append(("T04_corrupt_T2_leibniz", make_mut(t04)))
+        d["section_1_analytic_theorems"]["heuristic_2_competing_eos_decomposition"]["sympy_leibniz_identity_verified"] = False
+    tests.append(("T04_corrupt_H2_leibniz", make_mut(t04)))
 
     # 5. Corrupt Rusakov+2026 E_DD2/E_SFHo ratio
     def t05(d, dd):
-        d["section_1_analytic_theorems"]["theorem2_competing_eos_race"]["quantitative_ratios"]["rusakov26_s9_E_DD2_over_SFHo"]["lower"] = "0.999"
+        d["section_1_analytic_theorems"]["heuristic_2_competing_eos_decomposition"]["quantitative_ratios"]["rusakov26_s9_E_DD2_over_SFHo"]["lower"] = "0.999"
     tests.append(("T05_corrupt_s9_energy_ratio", make_mut(t05)))
 
     # 6. Corrupt Maltsev hyperbola exact asymptote fraction
@@ -304,6 +341,22 @@ def run_tamper_tests() -> None:
             out.append(ln)
         p.write_text("\n".join(out) + "\n", encoding="utf-8")
     tests.append(("T16_corrupt_FORNAX_xi175", make_mut(t16)))
+
+    # 17. Regression: swap paper Eq. (6) k1=0.005 intercept into slope / inflate flip count to 417
+    def t17(d, dd):
+        sb = d["section_3_patton_sukhbold_2020_grid"]["maltsev_sc_interval_bounds"]
+        sb["paper_eq6_convention"]["k1_intercept"] = 0.420
+        sb["paper_eq6_convention"]["k2_slope"] = 0.005
+        sb["flips_paper_eq6_verbatim_vs_zenodo"] = 417
+    tests.append(("T17_swap_eq6_k1_intercept_regression", make_mut(t17)))
+
+    # 18. Regression: flip E1 M_CO window conclusion back to falling below 8.4 Msun
+    def t18(d, dd):
+        for e in d["section_5_primary_literature_errata"]:
+            if e["id"] == "E1":
+                e["computed"]["falls_below_8p4"] = True
+                e["computed"]["inside_8p4_to_12p4_window"] = False
+    tests.append(("T18_corrupt_E1_MCO_window", make_mut(t18)))
 
     rejected = 0
     for name, fn in tests:

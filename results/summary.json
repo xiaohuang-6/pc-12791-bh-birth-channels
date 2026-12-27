@@ -1,6 +1,63 @@
 {
   "problem_id": "PC-012791",
   "section_1_analytic_theorems": {
+    "heuristic_2_competing_eos_decomposition": {
+      "establishes_channel_range_shifts": false,
+      "is_theorem": false,
+      "quantitative_ratios": {
+        "eggenberger26_m39_tBH_2D2x_over_2D1x": {
+          "ball": "[0.80645161 +/- 2.91e-9]",
+          "lower": "0.8064516129",
+          "upper": "0.8064516129"
+        },
+        "eggenberger26_m39_tBH_3D_over_2D1x": {
+          "ball": "[1.6129032 +/- 2.59e-8]",
+          "lower": "1.612903226",
+          "upper": "1.612903226"
+        },
+        "rusakov26_s9_E_DD2_over_SFHo": {
+          "ball": "[0.65040650 +/- 4.07e-9]",
+          "lower": "0.6504065041",
+          "upper": "0.6504065041"
+        },
+        "rusakov26_s9_E_SFHo_over_DD2": {
+          "ball": "[1.5375000 +/- 3e-12]",
+          "lower": "1.5375",
+          "upper": "1.5375"
+        },
+        "rusakov26_s9_rhoc_sq_ratio": {
+          "ball": "[1.4896515 +/- 4.51e-8]",
+          "lower": "1.489651545",
+          "upper": "1.489651545"
+        },
+        "schneider20_s40_tBH_DD2_over_SFHo": {
+          "ball": "[1.7758621 +/- 3.11e-8]",
+          "lower": "1.775862069",
+          "upper": "1.775862069"
+        },
+        "sumiyoshi26_s40S16_tBH_TM1e_over_TM1m": {
+          "ball": "[1.6093750 +/- 1e-12]",
+          "lower": "1.609375",
+          "upper": "1.609375"
+        },
+        "sumiyoshi26_s40WW95_tBH_TM1e_over_TM1m": {
+          "ball": "[1.3780488 +/- 1.96e-8]",
+          "lower": "1.37804878",
+          "upper": "1.37804878"
+        }
+      },
+      "s18p5_outcome_flip_2602_09025": {
+        "DD2": "failed_no_explosion",
+        "SFHo": "NS_explode (M_G=1.854 Msun)"
+      },
+      "status": "heuristic_leibniz_decomposition_formerly_theorem2",
+      "sympy_leibniz_identity_verified": true,
+      "unmeasured_terms": [
+        "integral_dQdot_dtheta",
+        "dt_rev_dtheta",
+        "dE_bind_dtheta"
+      ]
+    },
     "theorem1_free_fall": {
       "A_ff_seconds_by_M_Msun": {
         "1.0": {
@@ -103,55 +160,6 @@
       },
       "sympy_bounce_elasticity": "-b",
       "sympy_shell_equals_density": true
-    },
-    "theorem2_competing_eos_race": {
-      "quantitative_ratios": {
-        "eggenberger26_m39_tBH_2D2x_over_2D1x": {
-          "ball": "[0.80645161 +/- 2.91e-9]",
-          "lower": "0.8064516129",
-          "upper": "0.8064516129"
-        },
-        "eggenberger26_m39_tBH_3D_over_2D1x": {
-          "ball": "[1.6129032 +/- 2.59e-8]",
-          "lower": "1.612903226",
-          "upper": "1.612903226"
-        },
-        "rusakov26_s9_E_DD2_over_SFHo": {
-          "ball": "[0.65040650 +/- 4.07e-9]",
-          "lower": "0.6504065041",
-          "upper": "0.6504065041"
-        },
-        "rusakov26_s9_E_SFHo_over_DD2": {
-          "ball": "[1.5375000 +/- 3e-12]",
-          "lower": "1.5375",
-          "upper": "1.5375"
-        },
-        "rusakov26_s9_rhoc_sq_ratio": {
-          "ball": "[1.4896515 +/- 4.51e-8]",
-          "lower": "1.489651545",
-          "upper": "1.489651545"
-        },
-        "schneider20_s40_tBH_DD2_over_SFHo": {
-          "ball": "[1.7758621 +/- 3.11e-8]",
-          "lower": "1.775862069",
-          "upper": "1.775862069"
-        },
-        "sumiyoshi26_s40S16_tBH_TM1e_over_TM1m": {
-          "ball": "[1.6093750 +/- 1e-12]",
-          "lower": "1.609375",
-          "upper": "1.609375"
-        },
-        "sumiyoshi26_s40WW95_tBH_TM1e_over_TM1m": {
-          "ball": "[1.3780488 +/- 1.96e-8]",
-          "lower": "1.37804878",
-          "upper": "1.37804878"
-        }
-      },
-      "s18p5_outcome_flip_2602_09025": {
-        "DD2": "failed_no_explosion",
-        "SFHo": "NS_explode (M_G=1.854 Msun)"
-      },
-      "sympy_leibniz_verified": true
     },
     "theorem3_maltsev_hyperbola": {
       "M4_crit_vs_mu4_paper": {
@@ -780,11 +788,56 @@
       "fallback_eligible_frac_of_mid_exploding": 0.318212,
       "fallback_eligible_of_mid_exploding": 961,
       "fallback_eligible_of_total": 1437,
+      "flipped_cores_0p420_vs_0p421": [
+        {
+          "M_CO_Msun": 6.0,
+          "X_C": 0.11,
+          "mu4": 0.1742,
+          "mu4M4": 0.402559,
+          "paper_eq6_fail": 0,
+          "zenodo_fail": 1
+        },
+        {
+          "M_CO_Msun": 6.8,
+          "X_C": 0.12,
+          "mu4": 0.1586,
+          "mu4M4": 0.365177,
+          "paper_eq6_fail": 0,
+          "zenodo_fail": 1
+        },
+        {
+          "M_CO_Msun": 6.9,
+          "X_C": 0.12,
+          "mu4": 0.1606,
+          "mu4M4": 0.370199,
+          "paper_eq6_fail": 0,
+          "zenodo_fail": 1
+        },
+        {
+          "M_CO_Msun": 8.4,
+          "X_C": 0.14,
+          "mu4": 0.1663,
+          "mu4M4": 0.383837,
+          "paper_eq6_fail": 0,
+          "zenodo_fail": 1
+        }
+      ],
       "flips_0p420_vs_0p421": 4,
-      "flips_naive_unreversed_swap": 3200,
-      "flips_swapped_k1_k2_in_reversed": 417,
+      "flips_paper_eq6_verbatim_vs_zenodo": 4,
+      "flips_unreversed_eq6_vs_reversed_raw": 3482,
+      "flips_unreversed_eq6_vs_zenodo_full_rule": 3228,
       "overlap_mu4M4_0p247_0p421_count": 627,
-      "sc_sensitive": 806
+      "paper_eq6_convention": {
+        "formula": "mu4 < k1 + k2 * mu4 * M4",
+        "k1_intercept": 0.005,
+        "k2_slope": 0.42
+      },
+      "sc_sensitive": 806,
+      "zenodo_v1p1p0_convention": {
+        "formula": "k2 + k1 * mu4M4 - mu4 > 0",
+        "k1_slope": 0.421,
+        "k2_intercept": 0.005
+      }
     },
     "missing_RSG_MCO_6p0_7p8": {
       "Ertl_n20.0": {
@@ -922,7 +975,8 @@
         "xi25_gt_0.38": 281,
         "xi25_gt_0.45": 0
       }
-    }
+    },
+    "prior_work_credit": "Maltsev et al. (2025, arXiv:2503.23856v3, Fig. 6) already applied Ertl (using Ertl+2020 W20) and their own scheme to the PS20 grid; new here are exact per-criterion counts across all 5 Ertl+2016 calibrations, exact s_c-unknown bounds, fallback-eligible counts, Cohen's kappa, non-monotonic row counts, and the 0.420-vs-0.421 audit."
   },
   "section_4_3d_benchmarks_and_separability": {
     "burrows_fornax_3d": {
@@ -2700,15 +2754,21 @@
         "n": 20,
         "precision_fail": 1.0
       }
-    }
+    },
+    "prior_work_credit": "Maltsev et al. (2025, arXiv:2503.23856v3, \u00a7\u00a73.2.1-3.2.2) already reported 86% accuracy (4/29 errors) for their scheme, 90% (3/29 errors) for xi_2.5 > 0.38 +/- 0.01, and qualitative 2D Ertl non-separability; new here are exact confusion-matrix metrics (balanced acc, CP95 CIs, MCC, McNemar p, 1D AUROCs), non-Pop-III/non-rot subset audit, and exact zero-float Q-rational Farkas inseparability certificates in 2D/3D/5D."
   },
   "section_5_primary_literature_errata": [
     {
       "computed": {
-        "M_CO_lb_at_XO0p7": {
-          "ball": "[7.9313370 +/- 2.06e-8]",
-          "lower": "7.931337021",
-          "upper": "7.931337021"
+        "M_CO_lb_with_Mrem_1p2": {
+          "ball": "[9.1313370 +/- 2.06e-8]",
+          "lower": "9.131337021",
+          "upper": "9.131337021"
+        },
+        "M_CO_pub_with_Mrem_1p2": {
+          "ball": "[10.100000 +/- 3e-11]",
+          "lower": "10.1",
+          "upper": "10.1"
         },
         "M_O_at_0p5": {
           "ball": "[3.3282981 +/- 3.95e-8]",
@@ -2719,23 +2779,31 @@
           "ball": "[5.5519359 +/- 1.44e-8]",
           "lower": "5.551935914",
           "upper": "5.551935914"
-        }
+        },
+        "M_ej_lb_at_XO0p7": {
+          "ball": "[7.9313370 +/- 2.06e-8]",
+          "lower": "7.931337021",
+          "upper": "7.931337021"
+        },
+        "falls_below_8p4": false,
+        "inside_8p4_to_12p4_window": true
       },
-      "description": "Printed equation log[OI/CaII] = 0.9*log(M_O,ej) + 0.03 inverted at 0.5 and 0.7 yields 3.328 and 5.552 Msun, not 4.29 and 6.23 Msun; propagated M_CO lower bound at X_O,ej=0.7 is 7.931 Msun (below 8.4 and consistent with MM20 M_4*=8.0), not 8.9 Msun.",
+      "description": "Printed equation log[OI/CaII] = 0.9*log(M_O,ej) + 0.03 inverted at 0.5 and 0.7 yields M_O,ej = 3.328 and 5.552 Msun, not 4.29 and 6.23 Msun (+28.89%/+12.21%). At X_O,ej = 0.7, 7.931 Msun is the ejecta mass M_ej (vs 8.9 Msun). Adding the paper's 1.2 Msun NS remnant via Eq. (13) (M_CO = M_rem + M_ej) gives M_CO ~= 9.131 Msun (vs 10.1 Msun using 6.23/0.7), which lies inside the (8.4, 12.4) Msun window (does NOT fall below 8.4 or resolve tension with MM20 M_4* = 8.0).",
       "id": "E1",
-      "location": "Eq. (eq:sc) & \u00a73.3.5 (lines 791-799)",
+      "location": "Eq. (14) [eq:sc], Eq. (13) [eq:mco-mej], Eq. (15) [eq:xoj] & \u00a73.3.5 (lines 790-801)",
       "paper": "Maltsev et al. (2025), arXiv:2503.23856v3",
       "published": {
-        "M_CO_lb": 8.9,
+        "M_CO_lb_stated_without_Mrem": 8.9,
         "M_O_at_0p5": 4.29,
-        "M_O_at_0p7": 6.23
+        "M_O_at_0p7": 6.23,
+        "M_rem_NS_sec334": 1.2
       },
       "rel_err_pct": {
-        "M_CO_lb": 12.21,
+        "M_ej_lb": 12.21,
         "at_0p5": 28.89,
         "at_0p7": 12.21
       },
-      "severity": "major_numerical"
+      "severity": "moderate_numerical"
     },
     {
       "computed": {
@@ -2757,7 +2825,7 @@
       },
       "description": "For N6946-BH1 (log L = 5.40 +/- 0.09), exact asymmetric uncertainty propagation through 10^((logL-4.372)/1.268) gives 6.467 (+1.148/-0.975) Msun, not 6.5 (+0.92/-0.73) Msun (SN2009hd checks out exactly: 4.837 +0.756/-0.654).",
       "id": "E2",
-      "location": "Eq. (eq:logLmco) & \u00a73.3.1 (line 716)",
+      "location": "Eq. (12) [eq:logLmco] & \u00a73.3.1 (line 716)",
       "paper": "Maltsev et al. (2025), arXiv:2503.23856v3",
       "published": {
         "center": 6.5,
@@ -2783,23 +2851,24 @@
     {
       "computed": {
         "asymptote_0p420": 2.380952,
-        "asymptote_0p421": 2.375297
+        "asymptote_0p421": 2.375297,
+        "ps20_flips_0p420_vs_0p421": 4
       },
-      "description": "Paper writes (k_1, k_2) = (0.005, 0.420) with mu_4 < k_1 + k_2 * mu_4*M_4, swapping k_1/k_2 role relative to Ertl+2016 Eq. (5) and rounding 0.421 to 0.420; Zenodo v1.1.0 uses k1=0.421, k2=0.005 in k2 + k1*mu4M4 - mu4 > 0.",
+      "description": "Paper Eq. (6) writes mu_4 < k_1 + k_2 * mu_4*M_4 with (k_1, k_2) = (0.005, 0.420), i.e., intercept 0.005 and slope 0.420 (self-consistent; flips only 4/3496 PS20 cores vs Zenodo v1.1.0 slope 0.421). However, this swaps the symbol labels k_1/k_2 relative to Ertl+2016 Eq. (5) and Zenodo v1.1.0 (which sets k1=0.421 slope, k2=0.005 intercept in k2 + k1*mu4M4 - mu4 > 0).",
       "id": "E4",
-      "location": "\u00a73.1.1 Eq. (eq:mu4) (lines 274-276) vs Explodability_and_Fallback_criteria.ipynb Cells 7 & 9",
+      "location": "\u00a73.1.1 Eq. (6) [Eq:mu4] (lines 274-278) vs Explodability_and_Fallback_criteria.ipynb Cells 7 & 9",
       "paper": "Maltsev et al. (2025), arXiv:2503.23856v3 vs Zenodo v1.1.0 (15350140)",
       "published": {
-        "paper_k1_k2": [
+        "paper_eq6_k1_int_k2_slope": [
           0.005,
           0.42
         ],
-        "zenodo_k1_k2": [
+        "zenodo_k1_slope_k2_int": [
           0.421,
           0.005
         ]
       },
-      "severity": "moderate_convention_mismatch"
+      "severity": "minor_convention_mismatch"
     },
     {
       "computed": {

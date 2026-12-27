@@ -2,7 +2,7 @@ PC-012791 DIRECT-PHYSICS CERTIFIED VERIFICATION
 ============================================================
 T1 A_ff(2.5 Msun)       : [0.241039973468 +/- 1.18e-13] s (SymPy=OK)
 T1 preSN->bounce u75    : +30.38% (lambda=1.303754)
-T2 Leibniz EOS identity : True | s9 E_SFHo/E_DD2=1.5375.. | s40 t_DD2/t_SFHo=1.775862..
+H2 Leibniz EOS identity : True (heuristic, not theorem) | s9 E_SFHo/E_DD2=1.5375.. | s40 t_DD2/t_SFHo=1.775862..
 T3 Maltsev hyperbola    : M4 > 1000/421 - 5/(421*mu4) (asymptote 2.3752969 vs paper 2.3809524)
 ------------------------------------------------------------
 OO11 LS180: n_coll=43 n_cens= 2 A=0.22219 b=1.36026 R2=0.96136 LOFO_med=0.0912 xi_3.5s=0.13175
@@ -12,7 +12,7 @@ OO11 HShen: n_coll=24 n_cens=21 A=0.58314 b=1.46204 R2=0.97137 LOFO_med=0.0660 x
 OO11 thermal inversions : t(LS375)<t(HShen) count=2 ['s80LC06A', 's120LC06A']; Mg(LS375)<Mg(HShen) count=1 ['u75WHW02']
 OO11 u40 rotation d(tBH): LS180=+39.89% LS220=+20.66% HShen=+16.98% LS375=-16.26%
 ------------------------------------------------------------
-PS20 grid (n=3496): Maltsev always_fail=198 always_exp=2492 sc_sensitive=806 flips_420_421=4 flips_swap=417
+PS20 grid (n=3496): Maltsev always_fail=198 always_exp=2492 sc_sensitive=806 flips_eq6_420_vs_421=4 flips_unrev_raw=3482
 PS20 fail_frac          : Ertl_w18=0.6513 Ertl_n20=0.5809 Maltsev_mid=0.1362 xi>0.38=0.2546 xi>0.45=0.1742
 PS20 kappa(Ertl_w18,M25): 0.155628 | nonmono XC rows: Ertl_w18=43 M25_mid=20
 ------------------------------------------------------------
@@ -40,7 +40,7 @@ STATUS: ALL_CHECKS_PASS
   REJECTED T01_corrupt_A_ff_constant
   REJECTED T02_corrupt_T1_sympy_flag
   REJECTED T03_corrupt_u75_lambda
-  REJECTED T04_corrupt_T2_leibniz
+  REJECTED T04_corrupt_H2_leibniz
   REJECTED T05_corrupt_s9_energy_ratio
   REJECTED T06_corrupt_T3_asymptote
   REJECTED T07_corrupt_OO11_count
@@ -53,7 +53,9 @@ STATUS: ALL_CHECKS_PASS
   REJECTED T14_corrupt_erratum_E1
   REJECTED T15_inflate_Maltsev_score
   REJECTED T16_corrupt_FORNAX_xi175
-TAMPER_TESTS_REJECTED=16/16
+  REJECTED T17_swap_eq6_k1_intercept_regression
+  REJECTED T18_corrupt_E1_MCO_window
+TAMPER_TESTS_REJECTED=18/18
 ---
 PYC_COUNT=0
 LEAK_HITS=0

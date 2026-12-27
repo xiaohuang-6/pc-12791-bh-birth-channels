@@ -2,7 +2,7 @@
 
 **Status:** Partial result (direct-physics track; no new 3D radiation-hydrodynamics simulations).
 **Author:** Xiao Huang (Duke University, ORCID `0000-0002-8680-7029`).
-**Verification command:** `./verify.sh` (deterministic single-thread CPU; `SymPy`, 120-bit `python-flint` Arb, exact `fractions.Fraction` dual certificates, and 16/16 adversarial tamper rejections).
+**Verification command:** `./verify.sh` (deterministic single-thread CPU; `SymPy`, 120-bit `python-flint` Arb, exact `fractions.Fraction` dual certificates, and 18/18 adversarial tamper rejections).
 
 ---
 
@@ -10,7 +10,7 @@
 
 Physics Commons problem `PC-012791` asks: *Which birth masses and structures at the onset of collapse lead to each stellar black-hole (BH) birth channel seen in simulations — stalled-shock ("silent") failed supernovae (Channel 4), aborted explosions (Channel 3), simultaneous explosion + infall BH supernovae / BHSNe (Channel 1), and delayed late-time fallback onto a neutron star (Channel 2) — and how do infall and the hot nuclear equation of state (EOS) shift those progenitor ranges?*
 
-Rather than constructing an unvalidated semi-analytic digitization model, we establish exact mathematical theorems, zero-float linear-separability proofs, certified statistical benchmarks, and primary-literature audits directly on **machine-readable open-access primary data (2011–2026)**:
+Rather than constructing an unvalidated semi-analytic digitization model, we establish two exact mathematical theorems, one heuristic Leibniz-rule decomposition (explicitly not a theorem on channel-range shifts), zero-float linear-separability proofs, certified statistical benchmarks, and primary-literature audits directly on **machine-readable open-access primary data (2011–2026)**:
 
 1. **O'Connor & Ott (2011)** (`arXiv:1010.5550`, Tables 1, 2, 4): 49 progenitors, **180 non-rotating GR1D runs** ($45 \times 4$ EOSs: `LS180`, `LS220`, `LS375`, `HShen`), and **56 rotating GR1D runs**.
 2. **Ertl et al. (2016)** (`arXiv:1503.07522`, Tables 1 & 2): 5 calibrated neutrino-engine separation curves $y_{\mathrm{sep}}(x) = k_1 x + k_2$ with $x = M_4 \mu_4$, $y = \mu_4$.
@@ -22,7 +22,7 @@ Rather than constructing an unvalidated semi-analytic digitization model, we est
 
 ---
 
-## 2. Analytic Theorems (Certified via `SymPy` and 120-bit Arb)
+## 2. Analytic Theorems and Heuristic Decomposition (`SymPy` and 120-bit Arb)
 
 ### Theorem 1 — Exact Free-Fall Scaling and Pre-SN vs. Bounce Compactness Distortion
 
@@ -52,23 +52,24 @@ Mixing pre-SN and core-bounce compactness values is therefore **not a negligible
 | `u40WHW02` | 0.638 | 0.719 | 1.126959 | +12.70% | $-0.196376$ | 0.8217 |
 | `u75WHW02` | 0.879 | 1.146 | 1.303754 | **+30.38%** | $-0.435802$ | **0.6467** |
 
-### Theorem 2 — Competing-EOS Non-Monotonic Channel-Shift Condition
+### Heuristic Decomposition 2 (formerly Theorem 2) — Leibniz-Rule Ansatz for Competing EOS Terms
 
-Let a progenitor at fixed pre-SN structure evolve under an EOS parameter $\theta$ (where increasing $\theta$ stiffens the nuclear/thermal EOS and lowers $m^*/m_n$, e.g., `SFHo` $\to$ `DD2` or `TM1m` $\to$ `TM1e`). The asymptotic net explosion energy at BH formation (or before infall truncation) is governed by the race:
-$$E_{\mathrm{net}}(\theta) = \int_{t_{\mathrm{rev}}(\theta)}^{t_{\mathrm{BH}}(\theta)} \dot{Q}_{\mathrm{net}}(t; \theta)\,dt - E_{\mathrm{bind}}(\theta).$$
+> **Scope note:** This is a **heuristic Leibniz-rule decomposition**, *not* a proved theorem on how channel progenitor ranges shift. `SymPy` certifies only the calculus identity below; the neutrino-heating derivative $\int \partial_\theta \dot{Q}_{\mathrm{net}}\,dt$, revival-time shift $\partial_\theta t_{\mathrm{rev}}$, and binding-energy shift $\partial_\theta E_{\mathrm{bind}}$ are **not measured** in the cited simulations, so the decomposition organizes opposing empirical observations conceptually and does **not** establish the magnitude or boundaries of channel shifts across progenitor mass.
 
-By the Leibniz integral rule (verified symbolically in `SymPy`),
-$$\frac{d E_{\mathrm{net}}}{d\theta} = \underbrace{\dot{Q}_{\mathrm{net}}(t_{\mathrm{BH}})\,\frac{\partial t_{\mathrm{BH}}}{\partial\theta}}_{\text{PNS survival window } (+)} \underbrace{- \dot{Q}_{\mathrm{net}}(t_{\mathrm{rev}})\,\frac{\partial t_{\mathrm{rev}}}{\partial\theta}}_{\text{revival delay } (-)} + \underbrace{\int_{t_{\mathrm{rev}}}^{t_{\mathrm{BH}}} \frac{\partial \dot{Q}_{\mathrm{net}}}{\partial\theta}\,dt}_{\text{neutrino-heating softening } (-)} - \frac{\partial E_{\mathrm{bind}}}{\partial\theta}.$$
+Let a progenitor at fixed pre-SN structure evolve under an EOS parameter $\theta$ (where increasing $\theta$ stiffens the nuclear/thermal EOS and lowers $m^*/m_n$, e.g., `SFHo` $\to$ `DD2` or `TM1m` $\to$ `TM1e`). Schematically, if the asymptotic net explosion energy at BH formation (or before infall truncation) is written as
+$$E_{\mathrm{net}}(\theta) = \int_{t_{\mathrm{rev}}(\theta)}^{t_{\mathrm{BH}}(\theta)} \dot{Q}_{\mathrm{net}}(t; \theta)\,dt - E_{\mathrm{bind}}(\theta),$$
+then by the Leibniz integral rule (identity checked symbolically in `SymPy`),
+$$\frac{d E_{\mathrm{net}}}{d\theta} = \underbrace{\dot{Q}_{\mathrm{net}}(t_{\mathrm{BH}})\,\frac{\partial t_{\mathrm{BH}}}{\partial\theta}}_{\text{PNS survival window}} \underbrace{- \dot{Q}_{\mathrm{net}}(t_{\mathrm{rev}})\,\frac{\partial t_{\mathrm{rev}}}{\partial\theta}}_{\text{revival delay}} + \underbrace{\int_{t_{\mathrm{rev}}}^{t_{\mathrm{BH}}} \frac{\partial \dot{Q}_{\mathrm{net}}}{\partial\theta}\,dt}_{\text{heating variation}} - \frac{\partial E_{\mathrm{bind}}}{\partial\theta}.$$
 
-**Corollary (Sign Reversal Across Channels):**
-1. **Low/intermediate-compactness heating-dominated regime (NS $\leftrightarrow$ Channel 4):** Because a stiffer, lower-$m^*$ EOS yields a more extended PNS, lower neutrinosphere temperatures, and softer $\langle E_\nu \rangle$, we have $\partial_\theta \dot{Q}_{\mathrm{net}} < 0$ and $\partial_\theta t_{\mathrm{rev}} > 0$. If $t_{\mathrm{rev}}(\theta)$ exceeds the stalling window, the progenitor fails to explode even though $M_{\max}(s)$ rose. Directly observed in 3D (`arXiv:2602.09025v2`): for `s9.0` (`SFHo` $\to$ `DD2`), $E_{\mathrm{expl}}$ drops from $0.123$ to $0.080\,\mathrm{B}$ ($E_{\mathrm{DD2}}/E_{\mathrm{SFHo}} = 0.650407$, while $(\rho_{c,\mathrm{SFHo}}/\rho_{c,\mathrm{DD2}})^2 = (5.474/4.485)^2 = 1.489652$ vs. $E_{\mathrm{SFHo}}/E_{\mathrm{DD2}} = 1.537500$), and for **`s18.5` ($\xi_{2.5} = 0.31$), `SFHo` explodes to a $1.854\,M_\odot$ NS whereas `DD2` fails to explode**.
-2. **High-compactness survival-dominated regime (Channel 3 $\leftrightarrow$ Channel 1):** Once shock revival succeeds early relative to GR collapse, the positive survival-window term $\dot{Q}_{\mathrm{net}}(t_{\mathrm{BH}})\,\partial_\theta t_{\mathrm{BH}}$ lengthens neutrino driving. Directly measured across failed-SN benchmarks: `s40WH07` `t_BH(DD2)/t_BH(SFHo) = 1.775862` (`arXiv:2001.10434`), `s40S16` `t_BH(TM1e)/t_BH(TM1m) = 1.609375` (`arXiv:2608.05582v1`), and `s40WW95` `t_BH(TM1e)/t_BH(TM1m) = 1.378049`.
+**Empirical motivation (two opposing published EOS effects):**
+1. **Low/intermediate-compactness examples (`s9.0`, `s18.5`; `arXiv:2602.09025v2`):** A stiffer, lower-$m^*$ EOS gives a more extended PNS, softer neutrino spectra, and weaker heating in 3D: for `s9.0` (`SFHo` $\to$ `DD2`), $E_{\mathrm{expl}}$ drops from $0.123$ to $0.080\,\mathrm{B}$ ($E_{\mathrm{DD2}}/E_{\mathrm{SFHo}} = 0.650407$, while $(\rho_{c,\mathrm{SFHo}}/\rho_{c,\mathrm{DD2}})^2 = (5.474/4.485)^2 = 1.489652$ vs. $E_{\mathrm{SFHo}}/E_{\mathrm{DD2}} = 1.537500$), and for **`s18.5` ($\xi_{2.5} = 0.31$), `SFHo` explodes to a $1.854\,M_\odot$ NS whereas `DD2` fails to explode**.
+2. **High-compactness failed-SN examples (`s40`):** Lengthened PNS survival before GR collapse is directly measured: `s40WH07` `t_BH(DD2)/t_BH(SFHo) = 1.775862` (`arXiv:2001.10434`), `s40S16` `t_BH(TM1e)/t_BH(TM1m) = 1.609375` (`arXiv:2608.05582v1`), and `s40WW95` `t_BH(TM1e)/t_BH(TM1m) = 1.378049`.
 
-**Implication for `PC-012791`:** Any reduced model that varies only $M_{\max}(s)$ (holding $\dot{Q}_{\mathrm{net}}$ and $t_{\mathrm{rev}}$ fixed) predicts a uniformly monotonic shift toward explosion for stiffer/lower-$m^*$ EOSs and therefore gets the **opposite sign** on the 3D `s18.5` `SFHo` $\to$ `DD2` transition. Note also that the 2D $\to$ 3D dimensionality gap on `m39` (`SRO 0.95`, `arXiv:2605.01405`) is comparable in size to EOS shifts: $t_{\mathrm{BH}}^{\mathrm{3D}}/t_{\mathrm{BH}}^{\mathrm{2D,1x}} = 1.0/0.62 = 1.612903$ (and 2D $2\times$ resolution shifts $t_{\mathrm{BH}}$ by $0.50/0.62 = 0.806452$).
+**Qualitative takeaway for `PC-012791`:** This heuristic suggests that varying only $M_{\max}(s)$ (ignoring unmeasured changes in $\dot{Q}_{\mathrm{net}}$, $t_{\mathrm{rev}}$, and $E_{\mathrm{bind}}$) misses the sign of the 3D `s18.5` `SFHo` $\to$ `DD2` outcome change, without proving where channel progenitor ranges lie. Note also that the 2D $\to$ 3D dimensionality gap on `m39` (`SRO 0.95`, `arXiv:2605.01405`) is comparable in size to EOS shifts: $t_{\mathrm{BH}}^{\mathrm{3D}}/t_{\mathrm{BH}}^{\mathrm{2D,1x}} = 1.0/0.62 = 1.612903$ (and 2D $2\times$ resolution shifts $t_{\mathrm{BH}}$ by $0.50/0.62 = 0.806452$).
 
 ### Theorem 3 — Exact Hyperbola Equivalence of Maltsev et al. (2025)'s "Reversed Ertl" Line
 
-Maltsev et al. (2025) (`arXiv:2503.23856v3`, Eq. 1) flag overlap-region progenitors as failed SNe when $\mu_4 < k_{\mathrm{int}} + k_{\mathrm{slope}}\,\mu_4 M_4$. Algebraically (`SymPy` verified identically), $\mu_4(1 - k_{\mathrm{slope}} M_4) < k_{\mathrm{int}}$, so for all $\mu_4 > 0$:
+Maltsev et al. (2025) (`arXiv:2503.23856v3`, Eq. (6), `Eq:mu4`) flag overlap-region progenitors as failed SNe when $\mu_4 < k_1 + k_2\,\mu_4 M_4$ with $(k_1, k_2) = (0.005, 0.420)$, i.e., intercept $k_{\mathrm{int}} = 0.005$ and slope $k_{\mathrm{slope}} = 0.420$ (whereas Zenodo `v1.1.0` keeps Ertl+2016's naming `k1=0.421` slope, `k2=0.005` intercept). Algebraically (`SymPy` verified identically), $\mu_4(1 - k_{\mathrm{slope}} M_4) < k_{\mathrm{int}}$, so for all $\mu_4 > 0$:
 $$M_4 > \frac{1}{k_{\mathrm{slope}}} - \frac{k_{\mathrm{int}}}{k_{\mathrm{slope}}\,\mu_4}.$$
 - **Zenodo `v1.1.0` (`k_slope = 421/1000`, `k_int = 5/1000`):** $M_4 > \frac{1000}{421} - \frac{5}{421\,\mu_4}$ (asymptote $\frac{1000}{421} \approx 2.3752969\,M_\odot$).
 - **Paper rounded (`k_slope = 420/1000`, `k_int = 5/1000`):** $M_4 > \frac{50}{21} - \frac{1}{84\,\mu_4}$ (asymptote $\frac{50}{21} \approx 2.3809524\,M_\odot$, offset $+0.0056555\,M_\odot$).
@@ -105,7 +106,7 @@ All fits use 120-bit Arb normal equations on $\ln t_{\mathrm{BH}} = \ln A - b \l
 
 ## 4. Patton & Sukhbold (2020) 3,496-Core KEPLER Landscape
 
-Evaluating all published pre-SN classifiers across the full $76 \times 46 = 3{,}496$ KEPLER core grid (`data/patton_sukhbold_2020_grid.csv`, CC BY 4.0) — without imputing the absent central entropy $s_c$ for Maltsev+2025 — yields:
+**Prior work credit:** Maltsev et al. (2025, `arXiv:2503.23856v3`, Fig. 6 / `fig:ps20-s2123`) already applied both Ertl et al. (using the updated Ertl+2020 `W20` calibration) and their own `explod_crit` criteria to the Patton & Sukhbold (2020) grid, visually contrasting the two landscapes. What is **new** here is the exact quantitative tabulation on all $76 \times 46 = 3{,}496$ KEPLER cores (`data/patton_sukhbold_2020_grid.csv`, CC BY 4.0) across all five Ertl+2016 Table 2 calibrations (`w15.0`, `w18.0`, `w20.0`, `s19.8`, `n20.0`) and three $\xi_{2.5}$ cuts, exact $s_c$-unknown interval bounds (without imputing absent $s_c$), fallback-eligible counts, pairwise Cohen's $\kappa$, non-monotonic $X_C$-row counts, and the `0.420`-vs.-`0.421` parameter audit:
 
 | Criterion | Failed Count | Failed Frac. | Missing-RSG `[6.0, 7.8]` ($n=874$) | Non-Mono. $X_C$ Rows ($\ge 2$ transitions / 46) |
 |---|---:|---:|---:|---:|
@@ -123,7 +124,7 @@ Evaluating all published pre-SN classifiers across the full $76 \times 46 = 3{,}
 - `always_fail` across all $s_c$: **198** (`5.66%`); `always_explode` across all $s_c$: **2,492** (`71.28%`); **`s_c`-sensitive: 806 (`23.05%`)**; high-$s_c$ ($s_c = 1.25$) fail fraction: **28.72%**.
 - **Fallback prerequisites** (`xi_2.5 >= 0.04`, above diagonal or `> 0.4`, `M_4/M_CO <= 0.6`): 1,437 cores total; **961 / 3,020 (`31.82%`)** of the `s_c = 1.05` exploding subset qualify as fallback-eligible.
 - **Disagreement:** `Ertl w18.0` vs. `Maltsev+25 (mid s_c)` disagree on **1,801 / 3,496 cores** (Cohen's $\kappa = 0.155628$); a **$4.78\times$ spread** in predicted failed-SN fraction separates these two widely used prescriptions on the exact same pre-SN cores.
-- **Parameter-convention sensitivity (`E4`):** 627 cores lie in $\mu_4 M_4 \in (0.247, 0.421)$; **4** flip between `0.420` and `0.421`, **417 (`11.93%`)** flip if Maltsev+2025's printed `(k_1, k_2) = (0.005, 0.420)` is inserted verbatim into the reversed line, and **3,200** flip if inserted into Ertl+2016's unreversed orientation.
+- **Parameter-convention sensitivity (`E4`):** 627 cores lie in $\mu_4 M_4 \in (0.247, 0.421)$. Inserting paper Eq. (6)'s printed `(k_1, k_2) = (0.005, 0.420)` verbatim into $\mu_4 < k_1 + k_2\,\mu_4 M_4$ (intercept `0.005`, slope `0.420`) flips only **4 / 3,496 cores (`0.11%`)** relative to Zenodo `v1.1.0` (`k1=0.421` slope, `k2=0.005` intercept): `(M_CO, X_C) = (6.0, 0.11), (6.8, 0.12), (6.9, 0.12), (8.4, 0.14)` (all fail under `0.421` and explode under `0.420`). Leaving the inequality **unreversed** (`mu_4 > 0.005 + 0.420*mu_4*M_4`) instead of reversed flips **3,482 / 3,496** raw line classifications (`3,228 / 3,496` against the full Zenodo rule). *(In rev0, `scripts/verify_all.py` had accidentally passed `0.005` as slope and `0.420` as intercept, spuriously yielding `417`; fixed via keyword-only arguments and regression-tested in `scripts/tamper_suite.py`.)*
 
 *Epoch caveat:* Ertl et al. (2016) calibrated $(k_1, k_2)$ at central density $\rho_c = 5 \times 10^{10}\,\mathrm{g\,cm^{-3}}$ rather than at pre-SN infall onset; by Theorem 1, core contraction shifts these diagnostics monotonically with compactness, so the Ertl numbers on the PS20 pre-SN grid measure direct application of the criterion at $t = t_0$ (as commonly done in rapid BPS, e.g., `arXiv:2503.23856v3`).
 
@@ -132,6 +133,8 @@ Evaluating all published pre-SN classifiers across the full $76 \times 46 = 3{,}
 ## 5. Exact Zero-Float Farkas Inseparability Certificates and 3D Benchmarks
 
 ### 5.1 Garching + Monash 3D Catalog (`arXiv:2503.23856v3`, 29 Models: 25 Exploding, 4 Failed)
+
+**Prior work credit:** Maltsev et al. (2025, §§3.2.1–3.2.2) already evaluated these 29 3D models and reported **86% accuracy (4/29 errors)** for their scheme, **90% accuracy (3/29 errors)** for a compactness threshold $\xi_{2.5}^{\mathrm{crit}} \simeq 0.38 \pm 0.01$, and qualitatively noted that no single standard Ertl+2016 line separates them. What is **new** below are the exact confusion-matrix metrics (balanced accuracy, Clopper–Pearson 95% CIs, MCC, McNemar $p$-values vs. the always-explode baseline, exact 1D AUROCs on $n=27$), the non-Pop-III/non-rotating subset check, and the **exact zero-float $\mathbb{Q}$-rational Farkas convex-hull intersection certificates** proving linear inseparability in 2D, 3D, and full 5D:
 
 | Classifier | Correct / 29 | Acc. [CP95%] | Bal. Acc. | $\mathrm{TPR}_{\mathrm{fail}}$ [CP95%] | $\mathrm{TNR}_{\mathrm{exp}}$ | MCC | McNemar $p$ vs. maj. |
 |---|---:|---|---:|---|---:|---:|---:|
@@ -175,10 +178,10 @@ Thus, **no single compactness threshold separates Channel 4 from NS explosions o
 
 | ID | Primary Source & Location | Verified Finding (Computed vs. Published) | Severity |
 |---|---|---|---|
-| **E1** | Maltsev+2025 (`arXiv:2503.23856v3`), Eq. (`eq:sc`) & §3.3.5 (lines 791–799) | Printed $\log[\mathrm{OI/CaII}] = 0.9 \log M_{\mathrm{O,ej}} + 0.03$ gives $M_{\mathrm{O,ej}} = 3.328298\,M_\odot$ at $0.5$ (vs. $4.29$, $+28.89\%$) and $5.551936\,M_\odot$ at $0.7$ (vs. $6.23$, $+12.21\%$). Propagated $M_{\mathrm{CO}}$ lower bound at $X_{\mathrm{O,ej}} = 0.7$ is **$7.931337\,M_\odot$** (vs. $8.9$, $+12.21\%$), falling below $8.4\,M_\odot$ and consistent with Mandel & Müller (2020) $M_4^* = 8.0\,M_\odot$. | Major numerical |
-| **E2** | Maltsev+2025, Eq. (`eq:logLmco`) & §3.3.1 (line 716) | For N6946-BH1 ($\log L/L_\odot = 5.40 \pm 0.09$), exact propagation yields $6.467338^{+1.148251}_{-0.975122}\,M_\odot$, not $6.5^{+0.92}_{-0.73}\,M_\odot$ (`SN2009hd` checks out exactly). | Moderate numerical |
+| **E1** | Maltsev+2025 (`arXiv:2503.23856v3`), Eq. (14) [`eq:sc`], Eq. (13) [`eq:mco-mej`], Eq. (15) [`eq:xoj`] & §3.3.5 (lines 790–801) | Printed $\log[\mathrm{OI/CaII}] = 0.9 \log M_{\mathrm{O,ej}} + 0.03$ gives $M_{\mathrm{O,ej}} = 3.328298\,M_\odot$ at $0.5$ (vs. $4.29$, $+28.89\%$) and $5.551936\,M_\odot$ at $0.7$ (vs. $6.23$, $+12.21\%$). At $X_{\mathrm{O,ej}} = 0.7$, $M_{\mathrm{ej}} = 5.551936/0.7 = \mathbf{7.931337\,M_\odot}$ (ejecta mass, vs. stated $8.9\,M_\odot$). Applying Eq. (13) ($M_{\mathrm{CO}} \simeq M_{\mathrm{rem}} + M_{\mathrm{ej}}$) with the paper's $1.2\,M_\odot$ NS (§3.3.4) yields **$M_{\mathrm{CO}} \gtrsim 9.131337\,M_\odot$** ($\approx 9.1\,M_\odot$; vs. $10.1\,M_\odot$ from $6.23/0.7$), which lies **inside** the $(8.4, 12.4)\,M_\odot$ window and does **not** fall below $8.4\,M_\odot$ or resolve tension with Mandel & Müller (2020) $M_4^* = 8.0\,M_\odot$. | Moderate numerical |
+| **E2** | Maltsev+2025, Eq. (12) [`eq:logLmco`] & §3.3.1 (line 716) | For N6946-BH1 ($\log L/L_\odot = 5.40 \pm 0.09$), exact propagation yields $6.467338^{+1.148251}_{-0.975122}\,M_\odot$, not $6.5^{+0.92}_{-0.73}\,M_\odot$ (`SN2009hd` checks out exactly). | Moderate numerical |
 | **E3** | Maltsev+2025, Table `Tab:mco-failed-succZ10` vs. lines 661, 837, 1089 | Global guaranteed-SN window claimed as $(8.4, 12.4)\,M_\odot$, whereas Table 4 lists Case C $Z = Z_\odot/10$ $M_{\mathrm{CO}}^{(3)} = 12.3\,M_\odot$. | Minor internal |
-| **E4** | Maltsev+2025, Eq. (`eq:mu4`) vs. Zenodo `v1.1.0` (`15350140`) | Paper states $(k_1, k_2) = (0.005, 0.420)$ in $\mu_4 < k_1 + k_2 \mu_4 M_4$ (swapping Ertl's slope/intercept labels and rounding `0.421`); Zenodo `v1.1.0` implements `k1=0.421, k2=0.005` in `k2 + k1*mu4M4 - mu4 > 0`. | Moderate convention |
+| **E4** | Maltsev+2025, Eq. (6) [`Eq:mu4`] (lines 274–278) vs. Zenodo `v1.1.0` (`15350140`) | Paper writes $\mu_4 < k_1 + k_2\,\mu_4 M_4$ with $(k_1, k_2) = (0.005, 0.420)$, i.e., intercept `0.005` and slope `0.420` (self-consistent; flips only `4/3496` PS20 cores vs. Zenodo's `0.421`), while swapping the `k_1`/`k_2` symbol labels relative to Ertl+2016 Eq. (5) and Zenodo `v1.1.0` (`k1=0.421` slope, `k2=0.005` intercept in `k2 + k1*mu4M4 - mu4 > 0`). | Minor convention |
 | **E5** | Maltsev+2025, lines 186 vs. 299 & Table `Tab:garching` vs. Zenodo Cell 15 | Digit transposition `3987` vs. true sum $127+121+570+169+2910 = 3897$ ($2685/3897 = 68.90\%$ vs. $67.34\%$); `s12.28` $\xi_{2.5} = 0.0312$ in Table A.1 vs. $0.03167$ in Zenodo Cell 15 ($+1.51\%$). | Minor typo |
 | **E6** | Eggenberger Andersen+2026 (`arXiv:2605.01405`), Abstract, §2, Figs. `central_density` & `mass_entropy` | $t_{\mathrm{BH}}$ span reported as $0.7\text{--}4.4\,\mathrm{s}$ (Abstract/Conclusions), $0.65\text{--}4.35\,\mathrm{s}$ (§2), and $0.7\text{--}4.1\,\mathrm{s}$ (Fig. caption). Fig. `mass_entropy` caption writes PNS "Gravitational mass" while overlaying TOV "maximum baryonic mass" $M^{\max}(s)$ (text §3.2 uses baryonic mass). | Moderate internal |
 | **E7** | Burrows+2025 (`arXiv:2412.07831v2`) vs. Karim+2026 (`arXiv:2608.18198v2`) | Model `19.56` BH mass: $3.12\,M_\odot$ (Table 1 & §4.1), $\sim 3.07\,M_\odot$ (Fig. caption), $\sim 3.0\,M_\odot$ (`2608.18198`); model `23`: $\sim 4.9$ vs. $\sim 5.0\,M_\odot$; model `40` $\xi_{1.75}$: $0.87$ vs. $0.884$; 8 NS models decrease by $0.006\text{--}0.014\,M_\odot$ (edition/cooling updates). | Minor cross-edition |

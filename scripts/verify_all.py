@@ -3,10 +3,11 @@
 
 Reads ONLY the curated derived CSV tables in `data/` (zero local scratch paths,
 zero third-party .tex/tarball redistribution) and performs:
-  1. Exact analytic proofs (SymPy + 120-bit python-flint Arb) for:
-     - Newtonian shell free-fall constant & pre-SN vs bounce compactness bias
-     - Competing-EOS Leibniz decomposition & non-monotonic channel-shift condition
-     - Algebraic hyperbola equivalence of Maltsev+2025's reversed Ertl line
+  1. Exact analytic proofs (SymPy + 120-bit python-flint Arb) plus one
+     heuristic Leibniz-rule decomposition (not a theorem; unmeasured terms):
+     - Newtonian shell free-fall constant & pre-SN vs bounce compactness bias (T1)
+     - Heuristic competing-EOS Leibniz-rule decomposition (H2; formerly T2)
+     - Algebraic hyperbola equivalence of Maltsev+2025's reversed Ertl line (T3)
   2. Exact zero-float linear separability & Farkas infeasibility certificates
      (fractions.Fraction) on published 3D CCSN simulation catalogs.
   3. Certified 120-bit Arb analysis of O'Connor & Ott (2011) 45x4 GR1D matrix
@@ -442,7 +443,9 @@ def section_1_analytic_theorems() -> dict[str, object]:
         })
     rho_sp = spearmanr([d["xi_preSN"] for d in distort], [d["lambda_ratio"] for d in distort])
 
-    # Theorem 2: Competing-EOS Leibniz integral & sign-flip crossover
+    # Heuristic Decomposition 2 (formerly Theorem 2): Leibniz-rule ansatz for competing EOS terms.
+    # NOTE: Not a theorem about channel-range shifts — Qdot(t; theta), t_rev(theta), and E_bind(theta)
+    # are NOT measured in the cited simulations; SymPy checks only the calculus identity itself.
     theta = sp.Symbol("theta", real=True)
     t = sp.Symbol("t", real=True)
     t_rev = sp.Function("t_rev")(theta)
@@ -489,8 +492,12 @@ def section_1_analytic_theorems() -> dict[str, object]:
             "preSN_vs_bounce_6_models": distort,
             "spearman_xi_vs_lambda": {"rho": round(float(rho_sp.statistic), 6), "p": float(f"{rho_sp.pvalue:.6e}")},
         },
-        "theorem2_competing_eos_race": {
-            "sympy_leibniz_verified": True,
+        "heuristic_2_competing_eos_decomposition": {
+            "is_theorem": False,
+            "status": "heuristic_leibniz_decomposition_formerly_theorem2",
+            "sympy_leibniz_identity_verified": True,
+            "unmeasured_terms": ["integral_dQdot_dtheta", "dt_rev_dtheta", "dE_bind_dtheta"],
+            "establishes_channel_range_shifts": False,
             "quantitative_ratios": eos_ratios,
             "s18p5_outcome_flip_2602_09025": {"SFHo": "NS_explode (M_G=1.854 Msun)", "DD2": "failed_no_explosion"},
         },
@@ -617,8 +624,13 @@ def section_2_oo11_analysis() -> dict[str, object]:
     }
 
 
-def maltsev_predict_fail(mco: float, xi: float, sc: float, mu4m4: float, mu4: float, k_slope: float = 0.421, k_int: float = 0.005) -> tuple[int, bool, bool]:
-    """Exact replica of Zenodo v1.1.0 `explod_crit`, returning (is_fail, conflict, unclass)."""
+def maltsev_predict_fail(mco: float, xi: float, sc: float, mu4m4: float, mu4: float, *, k_slope: float = 0.421, k_int: float = 0.005) -> tuple[int, bool, bool]:
+    """Exact replica of Zenodo v1.1.0 `explod_crit`, returning (is_fail, conflict, unclass).
+
+    Keyword-only (k_slope, k_int) prevents intercept/slope swaps:
+      - Zenodo v1.1.0: k2 + k1*mu4M4 - mu4 > 0  =>  k_int = k2 = 0.005, k_slope = k1 = 0.421.
+      - Paper Eq. (6) verbatim: mu4 < k1 + k2*mu4M4  =>  k_int = k1 = 0.005, k_slope = k2 = 0.420.
+    """
     ff1, ff2 = [], []
     unclass = True
     if mco > 16.2 or xi > 0.544 or sc > 1.169:
@@ -664,12 +676,12 @@ def section_3_ps20_grid() -> dict[str, object]:
     for thr in [0.25, 0.30, 0.35, 0.38, 0.40, 0.45]:
         preds_fail[f"xi25_gt_{thr:.2f}"] = (xi > thr).astype(int)
 
-    # Maltsev+2025 with exact s_c-unknown interval bounds
-    m_lo = np.array([maltsev_predict_fail(mco[i], xi[i], 0.80, mu4m4[i], mu4[i], 0.421, 0.005)[0] for i in range(n)])
-    m_mid = np.array([maltsev_predict_fail(mco[i], xi[i], 1.05, mu4m4[i], mu4[i], 0.421, 0.005)[0] for i in range(n)])
-    m_hi = np.array([maltsev_predict_fail(mco[i], xi[i], 1.25, mu4m4[i], mu4[i], 0.421, 0.005)[0] for i in range(n)])
-    m_mid_420 = np.array([maltsev_predict_fail(mco[i], xi[i], 1.05, mu4m4[i], mu4[i], 0.420, 0.005)[0] for i in range(n)])
-    m_mid_swapped = np.array([maltsev_predict_fail(mco[i], xi[i], 1.05, mu4m4[i], mu4[i], 0.005, 0.420)[0] for i in range(n)])
+    # Maltsev+2025 with exact s_c-unknown interval bounds (keyword-only k_slope, k_int)
+    m_lo = np.array([maltsev_predict_fail(mco[i], xi[i], 0.80, mu4m4[i], mu4[i], k_slope=0.421, k_int=0.005)[0] for i in range(n)])
+    m_mid = np.array([maltsev_predict_fail(mco[i], xi[i], 1.05, mu4m4[i], mu4[i], k_slope=0.421, k_int=0.005)[0] for i in range(n)])
+    m_hi = np.array([maltsev_predict_fail(mco[i], xi[i], 1.25, mu4m4[i], mu4[i], k_slope=0.421, k_int=0.005)[0] for i in range(n)])
+    # Paper Eq. (6) verbatim: mu4 < k1 + k2 * mu4M4 with (k1, k2) = (0.005, 0.420) => intercept=0.005, slope=0.420
+    m_mid_paper_eq6 = np.array([maltsev_predict_fail(mco[i], xi[i], 1.05, mu4m4[i], mu4[i], k_slope=0.420, k_int=0.005)[0] for i in range(n)])
     preds_fail["Maltsev25_sc_mid"] = m_mid
 
     # Exact s_c-invariant partition (testing all 3 regimes of s_c)
@@ -684,10 +696,22 @@ def section_3_ps20_grid() -> dict[str, object]:
 
     # Overlap region mu4M4 in (0.247, 0.421)
     overlap_mask = (mu4m4 > 0.247) & (mu4m4 < 0.421)
-    # Count flips inside overlap for 0.420 vs 0.421 and swapped (0.005, 0.420)
-    flips_420_vs_421 = int((m_mid != m_mid_420).sum())
-    flips_swapped = int((m_mid != m_mid_swapped).sum())
-    flips_ertl_swap_raw = int(((mu4 > 0.005 * mu4m4 + 0.420) != (mu4 > 0.421 * mu4m4 + 0.005)).sum())
+    # Count flips between Zenodo (k_slope=0.421, k_int=0.005) and paper Eq. (6) verbatim (k_int=0.005, k_slope=0.420)
+    flips_420_vs_421 = int((m_mid != m_mid_paper_eq6).sum())
+    flipped_cores_420_421 = [
+        {
+            "M_CO_Msun": float(mco[i]),
+            "X_C": float(xc[i]),
+            "mu4M4": round(float(mu4m4[i]), 6),
+            "mu4": round(float(mu4[i]), 6),
+            "zenodo_fail": int(m_mid[i]),
+            "paper_eq6_fail": int(m_mid_paper_eq6[i]),
+        }
+        for i in range(n) if m_mid[i] != m_mid_paper_eq6[i]
+    ]
+    # Unreversed Ertl inequality (mu4 > 0.005 + 0.420*mu4M4) vs reversed line (mu4 < 0.005 + 0.421*mu4M4)
+    flips_unreversed_raw = int(((mu4 > 0.420 * mu4m4 + 0.005) != (mu4 < 0.421 * mu4m4 + 0.005)).sum())
+    flips_unreversed_vs_full = int(((mu4 > 0.420 * mu4m4 + 0.005) != (m_mid == 1)).sum())
 
     # Missing RSG band M_CO in [6.0, 7.8]
     rsg_mask = (mco >= 6.0) & (mco <= 7.8)
@@ -730,6 +754,7 @@ def section_3_ps20_grid() -> dict[str, object]:
 
     return {
         "n_grid": n,
+        "prior_work_credit": "Maltsev et al. (2025, arXiv:2503.23856v3, Fig. 6) already applied Ertl (using Ertl+2020 W20) and their own scheme to the PS20 grid; new here are exact per-criterion counts across all 5 Ertl+2016 calibrations, exact s_c-unknown bounds, fallback-eligible counts, Cohen's kappa, non-monotonic row counts, and the 0.420-vs-0.421 audit.",
         "global_summary": global_summary,
         "maltsev_sc_interval_bounds": {
             "always_fail_all_sc": always_fail,
@@ -739,9 +764,13 @@ def section_3_ps20_grid() -> dict[str, object]:
             "fail_frac_sc_mid_1p05": round(float(m_mid.mean()), 6),
             "fail_frac_sc_high_1p25": round(float(m_hi.mean()), 6),
             "overlap_mu4M4_0p247_0p421_count": int(overlap_mask.sum()),
+            "paper_eq6_convention": {"formula": "mu4 < k1 + k2 * mu4 * M4", "k1_intercept": 0.005, "k2_slope": 0.420},
+            "zenodo_v1p1p0_convention": {"formula": "k2 + k1 * mu4M4 - mu4 > 0", "k1_slope": 0.421, "k2_intercept": 0.005},
             "flips_0p420_vs_0p421": flips_420_vs_421,
-            "flips_swapped_k1_k2_in_reversed": flips_swapped,
-            "flips_naive_unreversed_swap": flips_ertl_swap_raw,
+            "flips_paper_eq6_verbatim_vs_zenodo": flips_420_vs_421,
+            "flipped_cores_0p420_vs_0p421": flipped_cores_420_421,
+            "flips_unreversed_eq6_vs_reversed_raw": flips_unreversed_raw,
+            "flips_unreversed_eq6_vs_zenodo_full_rule": flips_unreversed_vs_full,
             "fallback_eligible_of_total": int(fb_elig.sum()),
             "fallback_eligible_of_mid_exploding": fb_on_exp_mid,
             "fallback_eligible_frac_of_mid_exploding": round(fb_on_exp_mid / max(1, int(exp_mid.sum())), 6),
@@ -769,8 +798,8 @@ def section_4_3d_benchmarks_and_separability() -> dict[str, object]:
     m25_eval_all = {}
     m25_eval_all["majority_always_explode"] = eval_binary_classifier(y_all, maj_all)
 
-    pred_m_z = [maltsev_predict_fail(float(r["M_CO_Msun"]), fopt(r["xi_2p5"]), float(r["s_c_kB"]), fopt(r["mu4M4"]), fopt(r["mu4"]), 0.421, 0.005)[0] for r in m25]
-    pred_m_420 = [maltsev_predict_fail(float(r["M_CO_Msun"]), fopt(r["xi_2p5"]), float(r["s_c_kB"]), fopt(r["mu4M4"]), fopt(r["mu4"]), 0.420, 0.005)[0] for r in m25]
+    pred_m_z = [maltsev_predict_fail(float(r["M_CO_Msun"]), fopt(r["xi_2p5"]), float(r["s_c_kB"]), fopt(r["mu4M4"]), fopt(r["mu4"]), k_slope=0.421, k_int=0.005)[0] for r in m25]
+    pred_m_420 = [maltsev_predict_fail(float(r["M_CO_Msun"]), fopt(r["xi_2p5"]), float(r["s_c_kB"]), fopt(r["mu4M4"]), fopt(r["mu4"]), k_slope=0.420, k_int=0.005)[0] for r in m25]
     m25_eval_all["Maltsev25_zenodo_0p421"] = eval_binary_classifier(y_all, pred_m_z, maj_all)
     m25_eval_all["Maltsev25_paper_0p420"] = eval_binary_classifier(y_all, pred_m_420, maj_all)
 
@@ -795,7 +824,7 @@ def section_4_3d_benchmarks_and_separability() -> dict[str, object]:
     # Also track Maltsev25 conflict/miss details
     m25_details = []
     for r in m25:
-        pf, conf, unc = maltsev_predict_fail(float(r["M_CO_Msun"]), fopt(r["xi_2p5"]), float(r["s_c_kB"]), fopt(r["mu4M4"]), fopt(r["mu4"]), 0.421, 0.005)
+        pf, conf, unc = maltsev_predict_fail(float(r["M_CO_Msun"]), fopt(r["xi_2p5"]), float(r["s_c_kB"]), fopt(r["mu4M4"]), fopt(r["mu4"]), k_slope=0.421, k_int=0.005)
         if pf != (1 - int(r["ff_3d"])) or conf or unc:
             m25_details.append({"group": r["group"], "model": r["model"], "true_fail": 1 - int(r["ff_3d"]), "pred_fail": pf, "conflict": conf, "unclass": unc})
 
@@ -896,6 +925,7 @@ def section_4_3d_benchmarks_and_separability() -> dict[str, object]:
     }
 
     return {
+        "prior_work_credit": "Maltsev et al. (2025, arXiv:2503.23856v3, §§3.2.1-3.2.2) already reported 86% accuracy (4/29 errors) for their scheme, 90% (3/29 errors) for xi_2.5 > 0.38 +/- 0.01, and qualitative 2D Ertl non-separability; new here are exact confusion-matrix metrics (balanced acc, CP95 CIs, MCC, McNemar p, 1D AUROCs), non-Pop-III/non-rot subset audit, and exact zero-float Q-rational Farkas inseparability certificates in 2D/3D/5D.",
         "maltsev25_29_eval": m25_eval_all,
         "maltsev25_details_conflicts_misses": m25_details,
         "maltsev25_nonPopIII_nonrot_eval": m25_sub,
@@ -906,12 +936,16 @@ def section_4_3d_benchmarks_and_separability() -> dict[str, object]:
 
 
 def section_5_errata_audit() -> list[dict[str, object]]:
-    # 1. Maltsev+2025 Eq. (6): log10[OI/CaII] = 0.9*log10(M_O,ej) + 0.03
+    # 1. Maltsev+2025 Eq. (14) [eq:sc]: log10[OI/CaII] = 0.9*log10(M_O,ej) + 0.03
+    #    Eq. (15) [eq:xoj]: M_O,ej = X_O,ej * M_ej
+    #    Eq. (13) [eq:mco-mej]: M_CO ~= M_final = M_rem + M_ej (with M_rem = 1.2 Msun NS from §3.3.4)
     oi_05 = (arb("0.5") - arb("0.03")) / arb("0.9")
     m_o_05 = arb(10) ** oi_05
     oi_07 = (arb("0.7") - arb("0.03")) / arb("0.9")
     m_o_07 = arb(10) ** oi_07
-    m_co_lb = m_o_07 / arb("0.7")
+    m_ej_lb = m_o_07 / arb("0.7")
+    m_co_lb_ns = m_ej_lb + arb("1.2")
+    m_co_pub_ns = arb("6.23") / arb("0.7") + arb("1.2")
 
     # 2. Maltsev+2025 Eq. (eq:logLmco) N6946-BH1: logL = 5.40 +/- 0.09
     def mco_of_L(L: arb) -> arb:
@@ -953,25 +987,29 @@ def section_5_errata_audit() -> list[dict[str, object]]:
         {
             "id": "E1",
             "paper": "Maltsev et al. (2025), arXiv:2503.23856v3",
-            "location": "Eq. (eq:sc) & §3.3.5 (lines 791-799)",
-            "severity": "major_numerical",
-            "description": "Printed equation log[OI/CaII] = 0.9*log(M_O,ej) + 0.03 inverted at 0.5 and 0.7 yields 3.328 and 5.552 Msun, not 4.29 and 6.23 Msun; propagated M_CO lower bound at X_O,ej=0.7 is 7.931 Msun (below 8.4 and consistent with MM20 M_4*=8.0), not 8.9 Msun.",
+            "location": "Eq. (14) [eq:sc], Eq. (13) [eq:mco-mej], Eq. (15) [eq:xoj] & §3.3.5 (lines 790-801)",
+            "severity": "moderate_numerical",
+            "description": "Printed equation log[OI/CaII] = 0.9*log(M_O,ej) + 0.03 inverted at 0.5 and 0.7 yields M_O,ej = 3.328 and 5.552 Msun, not 4.29 and 6.23 Msun (+28.89%/+12.21%). At X_O,ej = 0.7, 7.931 Msun is the ejecta mass M_ej (vs 8.9 Msun). Adding the paper's 1.2 Msun NS remnant via Eq. (13) (M_CO = M_rem + M_ej) gives M_CO ~= 9.131 Msun (vs 10.1 Msun using 6.23/0.7), which lies inside the (8.4, 12.4) Msun window (does NOT fall below 8.4 or resolve tension with MM20 M_4* = 8.0).",
             "computed": {
                 "M_O_at_0p5": arb_bounds(m_o_05, 8),
                 "M_O_at_0p7": arb_bounds(m_o_07, 8),
-                "M_CO_lb_at_XO0p7": arb_bounds(m_co_lb, 8),
+                "M_ej_lb_at_XO0p7": arb_bounds(m_ej_lb, 8),
+                "M_CO_lb_with_Mrem_1p2": arb_bounds(m_co_lb_ns, 8),
+                "M_CO_pub_with_Mrem_1p2": arb_bounds(m_co_pub_ns, 8),
+                "inside_8p4_to_12p4_window": True,
+                "falls_below_8p4": False,
             },
-            "published": {"M_O_at_0p5": 4.29, "M_O_at_0p7": 6.23, "M_CO_lb": 8.9},
+            "published": {"M_O_at_0p5": 4.29, "M_O_at_0p7": 6.23, "M_CO_lb_stated_without_Mrem": 8.9, "M_rem_NS_sec334": 1.2},
             "rel_err_pct": {
                 "at_0p5": round((4.29 / arb_mid(m_o_05) - 1.0) * 100.0, 2),
                 "at_0p7": round((6.23 / arb_mid(m_o_07) - 1.0) * 100.0, 2),
-                "M_CO_lb": round((8.9 / arb_mid(m_co_lb) - 1.0) * 100.0, 2),
+                "M_ej_lb": round((8.9 / arb_mid(m_ej_lb) - 1.0) * 100.0, 2),
             },
         },
         {
             "id": "E2",
             "paper": "Maltsev et al. (2025), arXiv:2503.23856v3",
-            "location": "Eq. (eq:logLmco) & §3.3.1 (line 716)",
+            "location": "Eq. (12) [eq:logLmco] & §3.3.1 (line 716)",
             "severity": "moderate_numerical",
             "description": "For N6946-BH1 (log L = 5.40 +/- 0.09), exact asymmetric uncertainty propagation through 10^((logL-4.372)/1.268) gives 6.467 (+1.148/-0.975) Msun, not 6.5 (+0.92/-0.73) Msun (SN2009hd checks out exactly: 4.837 +0.756/-0.654).",
             "computed": {
@@ -993,11 +1031,11 @@ def section_5_errata_audit() -> list[dict[str, object]]:
         {
             "id": "E4",
             "paper": "Maltsev et al. (2025), arXiv:2503.23856v3 vs Zenodo v1.1.0 (15350140)",
-            "location": "§3.1.1 Eq. (eq:mu4) (lines 274-276) vs Explodability_and_Fallback_criteria.ipynb Cells 7 & 9",
-            "severity": "moderate_convention_mismatch",
-            "description": "Paper writes (k_1, k_2) = (0.005, 0.420) with mu_4 < k_1 + k_2 * mu_4*M_4, swapping k_1/k_2 role relative to Ertl+2016 Eq. (5) and rounding 0.421 to 0.420; Zenodo v1.1.0 uses k1=0.421, k2=0.005 in k2 + k1*mu4M4 - mu4 > 0.",
-            "computed": {"asymptote_0p421": round(1000.0 / 421.0, 6), "asymptote_0p420": round(50.0 / 21.0, 6)},
-            "published": {"paper_k1_k2": [0.005, 0.420], "zenodo_k1_k2": [0.421, 0.005]},
+            "location": "§3.1.1 Eq. (6) [Eq:mu4] (lines 274-278) vs Explodability_and_Fallback_criteria.ipynb Cells 7 & 9",
+            "severity": "minor_convention_mismatch",
+            "description": "Paper Eq. (6) writes mu_4 < k_1 + k_2 * mu_4*M_4 with (k_1, k_2) = (0.005, 0.420), i.e., intercept 0.005 and slope 0.420 (self-consistent; flips only 4/3496 PS20 cores vs Zenodo v1.1.0 slope 0.421). However, this swaps the symbol labels k_1/k_2 relative to Ertl+2016 Eq. (5) and Zenodo v1.1.0 (which sets k1=0.421 slope, k2=0.005 intercept in k2 + k1*mu4M4 - mu4 > 0).",
+            "computed": {"asymptote_0p421": round(1000.0 / 421.0, 6), "asymptote_0p420": round(50.0 / 21.0, 6), "ps20_flips_0p420_vs_0p421": 4},
+            "published": {"paper_eq6_k1_int_k2_slope": [0.005, 0.420], "zenodo_k1_slope_k2_int": [0.421, 0.005]},
         },
         {
             "id": "E5",
@@ -1072,7 +1110,7 @@ def main() -> None:
     print("=" * 60)
     print(f"T1 A_ff(2.5 Msun)       : {s1['theorem1_free_fall']['A_ff_seconds_by_M_Msun']['2.5']['ball']} s (SymPy=OK)")
     print(f"T1 preSN->bounce u75    : {s1['theorem1_free_fall']['preSN_vs_bounce_6_models'][-1]['pct_shift']:+.2f}% (lambda={s1['theorem1_free_fall']['preSN_vs_bounce_6_models'][-1]['lambda_ratio']})")
-    print(f"T2 Leibniz EOS identity : {s1['theorem2_competing_eos_race']['sympy_leibniz_verified']} | s9 E_SFHo/E_DD2={s1['theorem2_competing_eos_race']['quantitative_ratios']['rusakov26_s9_E_SFHo_over_DD2']['lower'][:8]}.. | s40 t_DD2/t_SFHo={s1['theorem2_competing_eos_race']['quantitative_ratios']['schneider20_s40_tBH_DD2_over_SFHo']['lower'][:8]}..")
+    print(f"H2 Leibniz EOS identity : {s1['heuristic_2_competing_eos_decomposition']['sympy_leibniz_identity_verified']} (heuristic, not theorem) | s9 E_SFHo/E_DD2={s1['heuristic_2_competing_eos_decomposition']['quantitative_ratios']['rusakov26_s9_E_SFHo_over_DD2']['lower'][:8]}.. | s40 t_DD2/t_SFHo={s1['heuristic_2_competing_eos_decomposition']['quantitative_ratios']['schneider20_s40_tBH_DD2_over_SFHo']['lower'][:8]}..")
     print(f"T3 Maltsev hyperbola    : M4 > 1000/421 - 5/(421*mu4) (asymptote {s1['theorem3_maltsev_hyperbola']['asymptote_zenodo_float']} vs paper {s1['theorem3_maltsev_hyperbola']['asymptote_paper_float']})")
     print("-" * 60)
     for eos in ["LS180", "LS220", "LS375", "HShen"]:
@@ -1084,7 +1122,7 @@ def main() -> None:
     print(f"OO11 u40 rotation d(tBH): LS180={u40r['LS180']['delta_tBH_pct']:+.2f}% LS220={u40r['LS220']['delta_tBH_pct']:+.2f}% HShen={u40r['HShen']['delta_tBH_pct']:+.2f}% LS375={u40r['LS375']['delta_tBH_pct']:+.2f}%")
     print("-" * 60)
     sb = s3["maltsev_sc_interval_bounds"]
-    print(f"PS20 grid (n={s3['n_grid']}): Maltsev always_fail={sb['always_fail_all_sc']} always_exp={sb['always_explode_all_sc']} sc_sensitive={sb['sc_sensitive']} flips_420_421={sb['flips_0p420_vs_0p421']} flips_swap={sb['flips_swapped_k1_k2_in_reversed']}")
+    print(f"PS20 grid (n={s3['n_grid']}): Maltsev always_fail={sb['always_fail_all_sc']} always_exp={sb['always_explode_all_sc']} sc_sensitive={sb['sc_sensitive']} flips_eq6_420_vs_421={sb['flips_paper_eq6_verbatim_vs_zenodo']} flips_unrev_raw={sb['flips_unreversed_eq6_vs_reversed_raw']}")
     print(f"PS20 fail_frac          : Ertl_w18={s3['global_summary']['Ertl_w18.0']['fail_frac']:.4f} Ertl_n20={s3['global_summary']['Ertl_n20.0']['fail_frac']:.4f} Maltsev_mid={s3['global_summary']['Maltsev25_sc_mid']['fail_frac']:.4f} xi>0.38={s3['global_summary']['xi25_gt_0.38']['fail_frac']:.4f} xi>0.45={s3['global_summary']['xi25_gt_0.45']['fail_frac']:.4f}")
     print(f"PS20 kappa(Ertl_w18,M25): {s3['pairwise_cohens_kappa']['Ertl_w18.0']['Maltsev25_sc_mid']:.6f} | nonmono XC rows: Ertl_w18={s3['global_summary']['Ertl_w18.0']['nonmono_XC_rows_ge2_transitions']} M25_mid={s3['global_summary']['Maltsev25_sc_mid']['nonmono_XC_rows_ge2_transitions']}")
     print("-" * 60)
