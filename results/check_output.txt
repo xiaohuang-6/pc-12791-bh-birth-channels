@@ -1,7 +1,7 @@
 PC-012791 DIRECT-PHYSICS CERTIFIED VERIFICATION
 ============================================================
-T1 A_ff(2.5 Msun)       : [0.241039973468 +/- 1.18e-13] s (SymPy=OK)
-T1 preSN->bounce u75    : +30.38% (lambda=1.303754)
+R1 OO11-Eq13 A_ff(2.5)  : [0.241039973468 +/- 1.18e-13] s (reprod. + 12-digit Arb; SymPy=OK)
+R1 preSN->bounce u75    : +30.38% (lambda=1.303754)
 H2 Leibniz EOS identity : True (heuristic, not theorem) | s9 E_SFHo/E_DD2=1.5375.. | s40 t_DD2/t_SFHo=1.775862..
 T3 Maltsev hyperbola    : M4 > 1000/421 - 5/(421*mu4) (asymptote 2.3752969 vs paper 2.3809524)
 ------------------------------------------------------------
@@ -9,8 +9,8 @@ OO11 LS180: n_coll=43 n_cens= 2 A=0.22219 b=1.36026 R2=0.96136 LOFO_med=0.0912 x
 OO11 LS220: n_coll=37 n_cens= 8 A=0.27526 b=1.50274 R2=0.97837 LOFO_med=0.0801 xi_3.5s=0.18413
 OO11 LS375: n_coll=17 n_cens=28 A=0.60306 b=1.74645 R2=0.91840 LOFO_med=0.1021 xi_3.5s=0.36535
 OO11 HShen: n_coll=24 n_cens=21 A=0.58314 b=1.46204 R2=0.97137 LOFO_med=0.0660 xi_3.5s=0.29354
-OO11 thermal inversions : t(LS375)<t(HShen) count=2 ['s80LC06A', 's120LC06A']; Mg(LS375)<Mg(HShen) count=1 ['u75WHW02']
-OO11 u40 rotation d(tBH): LS180=+39.89% LS220=+20.66% HShen=+16.98% LS375=-16.26%
+OO11 LS375 vs HShen     : t(LS375)<t(HShen) count=2 ['s80LC06A', 's120LC06A']; Mg(LS375)<Mg(HShen) count=1 ['u75WHW02']
+OO11 u40 rot (sec5.2)   : LS180=+39.89% LS220=+20.66% HShen=+16.98% LS375=-16.26%
 ------------------------------------------------------------
 PS20 grid (n=3496): Maltsev always_fail=198 always_exp=2492 sc_sensitive=806 flips_eq6_420_vs_421=4 flips_unrev_raw=3482
 PS20 fail_frac          : Ertl_w18=0.6513 Ertl_n20=0.5809 Maltsev_mid=0.1362 xi>0.38=0.2546 xi>0.45=0.1742
@@ -38,14 +38,14 @@ ERRATA VERIFIED         : 9 items (E1, E2, E3, E4, E5, E6, E7, E8, E9)
 STATUS: ALL_CHECKS_PASS
 ---
   REJECTED T01_corrupt_A_ff_constant
-  REJECTED T02_corrupt_T1_sympy_flag
+  REJECTED T02_corrupt_R1_sympy_flag
   REJECTED T03_corrupt_u75_lambda
   REJECTED T04_corrupt_H2_leibniz
   REJECTED T05_corrupt_s9_energy_ratio
   REJECTED T06_corrupt_T3_asymptote
   REJECTED T07_corrupt_OO11_count
   REJECTED T08_flip_LS375_rotation_sign
-  REJECTED T09_drop_LS375_thermal_inversion
+  REJECTED T09_drop_LS375_vs_HShen_pair
   REJECTED T10_perturb_Ertl2D_cert
   REJECTED T11_flip_3D_catalog_label
   REJECTED T12_corrupt_5D_cert
@@ -55,7 +55,8 @@ STATUS: ALL_CHECKS_PASS
   REJECTED T16_corrupt_FORNAX_xi175
   REJECTED T17_swap_eq6_k1_intercept_regression
   REJECTED T18_corrupt_E1_MCO_window
-TAMPER_TESTS_REJECTED=18/18
+  REJECTED T19_overstate_R1_as_new_theorem
+TAMPER_TESTS_REJECTED=19/19
 ---
 PYC_COUNT=0
 LEAK_HITS=0

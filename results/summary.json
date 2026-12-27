@@ -1,6 +1,6 @@
 {
   "problem_id": "PC-012791",
-  "section_1_analytic_theorems": {
+  "section_1_analytic_results": {
     "heuristic_2_competing_eos_decomposition": {
       "establishes_channel_range_shifts": false,
       "is_theorem": false,
@@ -58,7 +58,7 @@
         "dE_bind_dtheta"
       ]
     },
-    "theorem1_free_fall": {
+    "reproduction_1_oo11_free_fall": {
       "A_ff_seconds_by_M_Msun": {
         "1.0": {
           "ball": "[0.0964159893872 +/- 4.69e-14]",
@@ -86,6 +86,13 @@
           "upper": "0.2892479682"
         }
       },
+      "is_new_theorem": false,
+      "new_additions": [
+        "120-bit Arb enclosure with extra digits using IAU 2015 GM_sun",
+        "evaluation at 4 additional mass coordinates (1.0, 1.75, 2.0, 3.0 Msun)",
+        "symbolic equality check against mean-density free-fall form",
+        "elasticity -b and 6-model pre-SN (2001.10434) vs bounce (1010.5550) compactness distortion"
+      ],
       "preSN_vs_bounce_6_models": [
         {
           "dln_t_b1p5": 0.0,
@@ -154,10 +161,12 @@
           "xi_preSN": 0.879
         }
       ],
+      "prior_work_credit": "O'Connor & Ott (2011, arXiv:1010.5550, Eqs. 12-13) already derived t_ff = 0.241 * xi_2.5^(-3/2) s.",
       "spearman_xi_vs_lambda": {
         "p": 0.0,
         "rho": 1.0
       },
+      "status": "reproduction_and_extension_of_oo11_eq13_formerly_theorem1",
       "sympy_bounce_elasticity": "-b",
       "sympy_shell_equals_density": true
     },
@@ -390,295 +399,298 @@
     "n_nonrot_progenitors": 45,
     "n_nonrot_runs": 180,
     "n_rotating_runs": 56,
-    "rotation_sign_reversal": {
-      "u40WHW02": {
-        "HShen": {
-          "Mg_max_Msun": [
-            2.64,
-            2.67,
-            2.71,
-            2.76,
-            2.82,
-            2.88
-          ],
-          "delta_tBH_pct": 16.9789,
-          "dt_dj_slope_s": {
-            "ball": "[0.057942857 +/- 1.43e-10]",
-            "lower": "0.05794285714",
-            "upper": "0.05794285714"
+    "rotation_trend_quantification_oo11": {
+      "models": {
+        "u40WHW02": {
+          "HShen": {
+            "Mg_max_Msun": [
+              2.64,
+              2.67,
+              2.71,
+              2.76,
+              2.82,
+              2.88
+            ],
+            "delta_tBH_pct": 16.9789,
+            "dt_dj_slope_s": {
+              "ball": "[0.057942857 +/- 1.43e-10]",
+              "lower": "0.05794285714",
+              "upper": "0.05794285714"
+            },
+            "j_values": [
+              0.5,
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0
+            ],
+            "strictly_decreasing": false,
+            "strictly_increasing": true,
+            "tBH_s": [
+              0.854,
+              0.873,
+              0.901,
+              0.932,
+              0.959,
+              0.999
+            ]
           },
-          "j_values": [
-            0.5,
-            1.0,
-            1.5,
-            2.0,
-            2.5,
-            3.0
-          ],
-          "strictly_decreasing": false,
-          "strictly_increasing": true,
-          "tBH_s": [
-            0.854,
-            0.873,
-            0.901,
-            0.932,
-            0.959,
-            0.999
-          ]
+          "LS180": {
+            "Mg_max_Msun": [
+              2.25,
+              2.27,
+              2.3,
+              2.35,
+              2.41,
+              2.52
+            ],
+            "delta_tBH_pct": 39.8922,
+            "dt_dj_slope_s": {
+              "ball": "[0.056285714 +/- 2.86e-10]",
+              "lower": "0.05628571429",
+              "upper": "0.05628571429"
+            },
+            "j_values": [
+              0.5,
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0
+            ],
+            "strictly_decreasing": false,
+            "strictly_increasing": true,
+            "tBH_s": [
+              0.371,
+              0.381,
+              0.398,
+              0.421,
+              0.455,
+              0.519
+            ]
+          },
+          "LS220": {
+            "Mg_max_Msun": [
+              2.34,
+              2.36,
+              2.39,
+              2.42,
+              2.48,
+              2.56
+            ],
+            "delta_tBH_pct": 20.6593,
+            "dt_dj_slope_s": {
+              "ball": "[0.035542857 +/- 1.43e-10]",
+              "lower": "0.03554285714",
+              "upper": "0.03554285714"
+            },
+            "j_values": [
+              0.5,
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0
+            ],
+            "strictly_decreasing": false,
+            "strictly_increasing": true,
+            "tBH_s": [
+              0.455,
+              0.462,
+              0.474,
+              0.488,
+              0.508,
+              0.549
+            ]
+          },
+          "LS375": {
+            "Mg_max_Msun": [
+              2.71,
+              2.72,
+              2.74,
+              2.75,
+              2.78,
+              2.79
+            ],
+            "delta_tBH_pct": -16.2593,
+            "dt_dj_slope_s": {
+              "ball": "[-0.059371429 +/- 4.29e-10]",
+              "lower": "-0.05937142857",
+              "upper": "-0.05937142857"
+            },
+            "j_values": [
+              0.5,
+              1.0,
+              1.5,
+              2.0,
+              2.5,
+              3.0
+            ],
+            "strictly_decreasing": true,
+            "strictly_increasing": false,
+            "tBH_s": [
+              0.941,
+              0.926,
+              0.904,
+              0.873,
+              0.845,
+              0.788
+            ]
+          }
         },
-        "LS180": {
-          "Mg_max_Msun": [
-            2.25,
-            2.27,
-            2.3,
-            2.35,
-            2.41,
-            2.52
-          ],
-          "delta_tBH_pct": 39.8922,
-          "dt_dj_slope_s": {
-            "ball": "[0.056285714 +/- 2.86e-10]",
-            "lower": "0.05628571429",
-            "upper": "0.05628571429"
+        "u50WHW02": {
+          "HShen": {
+            "Mg_max_Msun": [
+              2.61,
+              2.71
+            ],
+            "delta_tBH_pct": 5.9414,
+            "dt_dj_slope_s": null,
+            "j_values": [
+              1.0,
+              2.0
+            ],
+            "strictly_decreasing": false,
+            "strictly_increasing": true,
+            "tBH_s": [
+              1.195,
+              1.266
+            ]
           },
-          "j_values": [
-            0.5,
-            1.0,
-            1.5,
-            2.0,
-            2.5,
-            3.0
-          ],
-          "strictly_decreasing": false,
-          "strictly_increasing": true,
-          "tBH_s": [
-            0.371,
-            0.381,
-            0.398,
-            0.421,
-            0.455,
-            0.519
-          ]
+          "LS180": {
+            "Mg_max_Msun": [
+              2.18,
+              2.26
+            ],
+            "delta_tBH_pct": 12.585,
+            "dt_dj_slope_s": null,
+            "j_values": [
+              1.0,
+              2.0
+            ],
+            "strictly_decreasing": false,
+            "strictly_increasing": true,
+            "tBH_s": [
+              0.588,
+              0.662
+            ]
+          },
+          "LS220": {
+            "Mg_max_Msun": [
+              2.28,
+              2.35
+            ],
+            "delta_tBH_pct": 7.1724,
+            "dt_dj_slope_s": null,
+            "j_values": [
+              1.0,
+              2.0
+            ],
+            "strictly_decreasing": false,
+            "strictly_increasing": true,
+            "tBH_s": [
+              0.725,
+              0.777
+            ]
+          },
+          "LS375": {
+            "Mg_max_Msun": [
+              2.69,
+              2.72
+            ],
+            "delta_tBH_pct": -3.7147,
+            "dt_dj_slope_s": null,
+            "j_values": [
+              1.0,
+              2.0
+            ],
+            "strictly_decreasing": true,
+            "strictly_increasing": false,
+            "tBH_s": [
+              1.346,
+              1.296
+            ]
+          }
         },
-        "LS220": {
-          "Mg_max_Msun": [
-            2.34,
-            2.36,
-            2.39,
-            2.42,
-            2.48,
-            2.56
-          ],
-          "delta_tBH_pct": 20.6593,
-          "dt_dj_slope_s": {
-            "ball": "[0.035542857 +/- 1.43e-10]",
-            "lower": "0.03554285714",
-            "upper": "0.03554285714"
+        "u60WHW02": {
+          "HShen": {
+            "Mg_max_Msun": [
+              2.65,
+              2.73
+            ],
+            "delta_tBH_pct": 6.3492,
+            "dt_dj_slope_s": null,
+            "j_values": [
+              1.0,
+              2.0
+            ],
+            "strictly_decreasing": false,
+            "strictly_increasing": true,
+            "tBH_s": [
+              1.197,
+              1.273
+            ]
           },
-          "j_values": [
-            0.5,
-            1.0,
-            1.5,
-            2.0,
-            2.5,
-            3.0
-          ],
-          "strictly_decreasing": false,
-          "strictly_increasing": true,
-          "tBH_s": [
-            0.455,
-            0.462,
-            0.474,
-            0.488,
-            0.508,
-            0.549
-          ]
-        },
-        "LS375": {
-          "Mg_max_Msun": [
-            2.71,
-            2.72,
-            2.74,
-            2.75,
-            2.78,
-            2.79
-          ],
-          "delta_tBH_pct": -16.2593,
-          "dt_dj_slope_s": {
-            "ball": "[-0.059371429 +/- 4.29e-10]",
-            "lower": "-0.05937142857",
-            "upper": "-0.05937142857"
+          "LS180": {
+            "Mg_max_Msun": [
+              2.28,
+              2.34
+            ],
+            "delta_tBH_pct": 19.2053,
+            "dt_dj_slope_s": null,
+            "j_values": [
+              1.0,
+              2.0
+            ],
+            "strictly_decreasing": false,
+            "strictly_increasing": true,
+            "tBH_s": [
+              0.453,
+              0.54
+            ]
           },
-          "j_values": [
-            0.5,
-            1.0,
-            1.5,
-            2.0,
-            2.5,
-            3.0
-          ],
-          "strictly_decreasing": true,
-          "strictly_increasing": false,
-          "tBH_s": [
-            0.941,
-            0.926,
-            0.904,
-            0.873,
-            0.845,
-            0.788
-          ]
+          "LS220": {
+            "Mg_max_Msun": [
+              2.35,
+              2.41
+            ],
+            "delta_tBH_pct": 10.299,
+            "dt_dj_slope_s": null,
+            "j_values": [
+              1.0,
+              2.0
+            ],
+            "strictly_decreasing": false,
+            "strictly_increasing": true,
+            "tBH_s": [
+              0.602,
+              0.664
+            ]
+          },
+          "LS375": {
+            "Mg_max_Msun": [
+              2.71,
+              2.74
+            ],
+            "delta_tBH_pct": -3.4586,
+            "dt_dj_slope_s": null,
+            "j_values": [
+              1.0,
+              2.0
+            ],
+            "strictly_decreasing": true,
+            "strictly_increasing": false,
+            "tBH_s": [
+              1.33,
+              1.284
+            ]
+          }
         }
       },
-      "u50WHW02": {
-        "HShen": {
-          "Mg_max_Msun": [
-            2.61,
-            2.71
-          ],
-          "delta_tBH_pct": 5.9414,
-          "dt_dj_slope_s": null,
-          "j_values": [
-            1.0,
-            2.0
-          ],
-          "strictly_decreasing": false,
-          "strictly_increasing": true,
-          "tBH_s": [
-            1.195,
-            1.266
-          ]
-        },
-        "LS180": {
-          "Mg_max_Msun": [
-            2.18,
-            2.26
-          ],
-          "delta_tBH_pct": 12.585,
-          "dt_dj_slope_s": null,
-          "j_values": [
-            1.0,
-            2.0
-          ],
-          "strictly_decreasing": false,
-          "strictly_increasing": true,
-          "tBH_s": [
-            0.588,
-            0.662
-          ]
-        },
-        "LS220": {
-          "Mg_max_Msun": [
-            2.28,
-            2.35
-          ],
-          "delta_tBH_pct": 7.1724,
-          "dt_dj_slope_s": null,
-          "j_values": [
-            1.0,
-            2.0
-          ],
-          "strictly_decreasing": false,
-          "strictly_increasing": true,
-          "tBH_s": [
-            0.725,
-            0.777
-          ]
-        },
-        "LS375": {
-          "Mg_max_Msun": [
-            2.69,
-            2.72
-          ],
-          "delta_tBH_pct": -3.7147,
-          "dt_dj_slope_s": null,
-          "j_values": [
-            1.0,
-            2.0
-          ],
-          "strictly_decreasing": true,
-          "strictly_increasing": false,
-          "tBH_s": [
-            1.346,
-            1.296
-          ]
-        }
-      },
-      "u60WHW02": {
-        "HShen": {
-          "Mg_max_Msun": [
-            2.65,
-            2.73
-          ],
-          "delta_tBH_pct": 6.3492,
-          "dt_dj_slope_s": null,
-          "j_values": [
-            1.0,
-            2.0
-          ],
-          "strictly_decreasing": false,
-          "strictly_increasing": true,
-          "tBH_s": [
-            1.197,
-            1.273
-          ]
-        },
-        "LS180": {
-          "Mg_max_Msun": [
-            2.28,
-            2.34
-          ],
-          "delta_tBH_pct": 19.2053,
-          "dt_dj_slope_s": null,
-          "j_values": [
-            1.0,
-            2.0
-          ],
-          "strictly_decreasing": false,
-          "strictly_increasing": true,
-          "tBH_s": [
-            0.453,
-            0.54
-          ]
-        },
-        "LS220": {
-          "Mg_max_Msun": [
-            2.35,
-            2.41
-          ],
-          "delta_tBH_pct": 10.299,
-          "dt_dj_slope_s": null,
-          "j_values": [
-            1.0,
-            2.0
-          ],
-          "strictly_decreasing": false,
-          "strictly_increasing": true,
-          "tBH_s": [
-            0.602,
-            0.664
-          ]
-        },
-        "LS375": {
-          "Mg_max_Msun": [
-            2.71,
-            2.74
-          ],
-          "delta_tBH_pct": -3.4586,
-          "dt_dj_slope_s": null,
-          "j_values": [
-            1.0,
-            2.0
-          ],
-          "strictly_decreasing": true,
-          "strictly_increasing": false,
-          "tBH_s": [
-            1.33,
-            1.284
-          ]
-        }
-      }
+      "prior_work_credit": "O'Connor & Ott (2011, arXiv:1010.5550, \u00a75.2, lines 1758-1762, which prints 'LS357' for LS375) already reported that LS375 forms BHs faster with increasing j_{16,inf}, opposite to LS180/LS220/HShen; added here are exact Table 4 percentage changes, linear slopes dt_BH/dj, and strict-monotonicity checks."
     },
-    "thermal_inversions": {
+    "thermal_cross_eos_comparisons_oo11": {
       "LS375_faster_than_HShen": [
         {
           "model": "s80LC06A",
@@ -706,6 +718,7 @@
       ],
       "n_paired_LS220_LS180": 37,
       "n_paired_LS375_HShen": 17,
+      "prior_work_credit": "O'Connor & Ott (2011, arXiv:1010.5550, lines 1163-1174) already explained the destabilizing GR thermal mass-energy effect in LS375 relative to its cold counterpart; added here are explicit Table 2 LS375-vs-HShen pairings (s80LC06A, s120LC06A, u75WHW02) and Spearman correlations.",
       "spearman_xi_vs_t220_over_t180": {
         "p": 2.15353e-17,
         "rho": -0.935562
@@ -3000,7 +3013,7 @@
     },
     {
       "computed": null,
-      "description": "EOS label written as 'LS357' instead of 'LS375' in the rotation discussion.",
+      "description": "EOS label written as 'LS357' instead of 'LS375' in the \u00a75.2 rotating-model discussion (lines 1758-1762) reporting that LS375 BHs form faster with increasing spin.",
       "id": "E8",
       "location": "\u00a75.2 (line 1759)",
       "paper": "O'Connor & Ott (2011), arXiv:1010.5550",

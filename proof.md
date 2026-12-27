@@ -1,8 +1,8 @@
-# Certified Analytic Bounds, Separability Proofs, EOS Shifts, and Primary-Literature Errata for Stellar Black-Hole Birth Channels (PC-012791)
+# Algebraic Theorem, OO11 Refinements, Separability Proofs, EOS Comparisons, and Primary-Literature Errata for Stellar Black-Hole Birth Channels (PC-012791)
 
 **Status:** Partial result (direct-physics track; no new 3D radiation-hydrodynamics simulations).
 **Author:** Xiao Huang (Duke University, ORCID `0000-0002-8680-7029`).
-**Verification command:** `./verify.sh` (deterministic single-thread CPU; `SymPy`, 120-bit `python-flint` Arb, exact `fractions.Fraction` dual certificates, and 18/18 adversarial tamper rejections).
+**Verification command:** `./verify.sh` (deterministic single-thread CPU; `SymPy`, 120-bit `python-flint` Arb, exact `fractions.Fraction` dual certificates, and 19/19 adversarial tamper rejections).
 
 ---
 
@@ -10,7 +10,7 @@
 
 Physics Commons problem `PC-012791` asks: *Which birth masses and structures at the onset of collapse lead to each stellar black-hole (BH) birth channel seen in simulations — stalled-shock ("silent") failed supernovae (Channel 4), aborted explosions (Channel 3), simultaneous explosion + infall BH supernovae / BHSNe (Channel 1), and delayed late-time fallback onto a neutron star (Channel 2) — and how do infall and the hot nuclear equation of state (EOS) shift those progenitor ranges?*
 
-Rather than constructing an unvalidated semi-analytic digitization model, we establish two exact mathematical theorems, one heuristic Leibniz-rule decomposition (explicitly not a theorem on channel-range shifts), zero-float linear-separability proofs, certified statistical benchmarks, and primary-literature audits directly on **machine-readable open-access primary data (2011–2026)**:
+Rather than constructing an unvalidated semi-analytic digitization model, we establish one exact algebraic theorem (`T3`), one high-precision reproduction and extension of O'Connor & Ott (2011) Eq. (13) (`R1`, formerly labeled Theorem 1), one heuristic Leibniz-rule decomposition (`H2`, formerly labeled Theorem 2), zero-float linear-separability proofs, calibrated statistical benchmarks, and primary-literature audits directly on **machine-readable open-access primary data (2011–2026)**:
 
 1. **O'Connor & Ott (2011)** (`arXiv:1010.5550`, Tables 1, 2, 4): 49 progenitors, **180 non-rotating GR1D runs** ($45 \times 4$ EOSs: `LS180`, `LS220`, `LS375`, `HShen`), and **56 rotating GR1D runs**.
 2. **Ertl et al. (2016)** (`arXiv:1503.07522`, Tables 1 & 2): 5 calibrated neutrino-engine separation curves $y_{\mathrm{sep}}(x) = k_1 x + k_2$ with $x = M_4 \mu_4$, $y = \mu_4$.
@@ -22,9 +22,11 @@ Rather than constructing an unvalidated semi-analytic digitization model, we est
 
 ---
 
-## 2. Analytic Theorems and Heuristic Decomposition (`SymPy` and 120-bit Arb)
+## 2. OO11 Eq. (13) Reproduction/Extension, Heuristic EOS Decomposition, and Algebraic Theorem (`SymPy` and 120-bit Arb)
 
-### Theorem 1 — Exact Free-Fall Scaling and Pre-SN vs. Bounce Compactness Distortion
+### R1 (formerly Theorem 1) — High-Precision Reproduction & Extension of O'Connor & Ott (2011) Eq. (13) and Pre-SN vs. Bounce Compactness Distortion
+
+> **Prior-work credit:** O'Connor & Ott (2011, `arXiv:1010.5550`, Eqs. 12–13) already derived the Newtonian shell free-fall scaling $t_{\mathrm{ff}}^{2.5\,M_\odot} = 0.241\,(\xi_{2.5})^{-3/2}\,\mathrm{s}$. This is **not** a new theorem. What we **add** here are: (i) a 120-bit Arb enclosure with extra significant digits under IAU 2015 $GM_\odot$, (ii) evaluation at four additional mass coordinates ($1.00, 1.75, 2.00, 3.00\,M_\odot$), (iii) a symbolic `SymPy` equality check against the mean-density free-fall form $\sqrt{3\pi/(32 G \bar{\rho})}$, and (iv) the differential elasticity $-b$ paired with the 6-model pre-SN (`arXiv:2001.10434`) vs. bounce (`arXiv:1010.5550`) compactness distortion table.
 
 For compactness $\xi_M = (M / M_\odot) / (R(M)/1000\,\mathrm{km})$, the Newtonian free-fall time from rest of a spherical mass shell enclosing mass $M$ satisfies (symbolically verified identically to $\sqrt{3\pi/(32 G \bar{\rho})}$):
 $$t_{\mathrm{ff}}(M) = \frac{\pi}{2}\sqrt{\frac{R^3}{2 G M}} = A_{\mathrm{ff}}(M)\,\xi_M^{-3/2}, \qquad A_{\mathrm{ff}}(M) = \frac{\pi}{2}\sqrt{\frac{R_0^3}{2 G M_\odot}}\,\frac{M}{M_\odot},$$
@@ -89,12 +91,14 @@ All fits use 120-bit Arb normal equations on $\ln t_{\mathrm{BH}} = \ln A - b \l
 | `HShen` | 24 / 21 | `0.58315` (0.02356) | `1.46204` (0.05351) | 0.97138 | 6.60% | `0.29354` | `[0.288, 0.322]` | 2.444–2.791 |
 | `LS375` | 17 / 28 | `0.60306` (0.04544) | `1.74646` (0.13441) | 0.91841 | 10.21% | `0.36535` | `[0.369, 0.383]` | 2.650–2.775 |
 
-**Certified thermal-inversion detections (cold stiffness $\ne$ hot stiffness):**
-- Across 17 models collapsing under both `LS375` and `HShen`, $t_{\mathrm{BH}}(\mathrm{LS375})/t_{\mathrm{BH}}(\mathrm{HShen})$ falls sharply with compactness (Spearman $\rho = -0.889706$, $p = 1.75 \times 10^{-6}$), **inverting below unity in 2 models**: `s80LC06A` ($\xi_{2.5}=0.628$: $1.075$ vs. $1.083\,\mathrm{s}$, ratio $0.992613$) and `s120LC06A` ($\xi_{2.5}=0.905$: $0.661$ vs. $0.728\,\mathrm{s}$, ratio $0.907967$).
-- Gravitational mass at collapse inverts in **`u75WHW02`** ($\xi_{2.5}=1.146$): $M_{g,\max}(\mathrm{LS375}) = 2.775\,M_\odot < M_{g,\max}(\mathrm{HShen}) = 2.791\,M_\odot$ ($\Delta = -0.016\,M_\odot$).
+**Table 2 cross-EOS `LS375`-vs.-`HShen` comparisons (quantifying `arXiv:1010.5550` Table 2):**
+O'Connor & Ott (2011, lines 1163–1174) already identified and explained the destabilizing GR thermal mass-energy effect in the very stiff `LS375` EOS relative to its cold counterpart. Adding explicit cross-EOS `LS375`-vs.-`HShen` pairings from their Table 2:
+- Across 17 models collapsing under both `LS375` and `HShen`, $t_{\mathrm{BH}}(\mathrm{LS375})/t_{\mathrm{BH}}(\mathrm{HShen})$ falls sharply with compactness (Spearman $\rho = -0.889706$, $p = 1.75 \times 10^{-6}$), dropping below unity in 2 models: `s80LC06A` ($\xi_{2.5}=0.628$: $1.075$ vs. $1.083\,\mathrm{s}$, ratio $0.992613$) and `s120LC06A` ($\xi_{2.5}=0.905$: $0.661$ vs. $0.728\,\mathrm{s}$, ratio $0.907967$).
+- Gravitational mass at collapse satisfies $M_{g,\max}(\mathrm{LS375}) < M_{g,\max}(\mathrm{HShen})$ in **`u75WHW02`** ($\xi_{2.5}=1.146$): $2.775$ vs. $2.791\,M_\odot$ ($\Delta = -0.016\,M_\odot$).
 - Similarly, across 37 paired `LS220`/`LS180` collapses, $t_{\mathrm{BH}}(\mathrm{LS220})/t_{\mathrm{BH}}(\mathrm{LS180})$ compresses monotonically with $\xi_{2.5}$ (Spearman $\rho = -0.935562$, $p = 2.15 \times 10^{-17}$).
 
-**Certified rotation sign reversal (`u40WHW02`, $j_{16,\infty} = 0.5\text{--}3.0$):**
+**Quantifying the opposite `LS375` rotation trend reported by O'Connor & Ott (2011, §5.2):**
+O'Connor & Ott (2011, `arXiv:1010.5550`, §5.2, lines 1758–1762, where `LS375` is printed as `LS357`; see erratum `E8`) **already reported** that rotating `LS375` models form BHs faster with increasing $j_{16,\infty}$ — opposite to `LS180`, `LS220`, and `HShen`. What we **add** from their Table 4 are the exact percentage changes, linear slopes $dt_{\mathrm{BH}}/dj_{16,\infty}$, and strict-monotonicity checks (`u40WHW02`, $j_{16,\infty} = 0.5\text{--}3.0$):
 - `LS180`: $+39.89\%$ (strictly increasing, slope $+0.05629\,\mathrm{s}/j$)
 - `LS220`: $+20.66\%$ (strictly increasing, slope $+0.03554\,\mathrm{s}/j$)
 - `HShen`: $+16.98\%$ (strictly increasing, slope $+0.05794\,\mathrm{s}/j$)
@@ -126,7 +130,7 @@ All fits use 120-bit Arb normal equations on $\ln t_{\mathrm{BH}} = \ln A - b \l
 - **Disagreement:** `Ertl w18.0` vs. `Maltsev+25 (mid s_c)` disagree on **1,801 / 3,496 cores** (Cohen's $\kappa = 0.155628$); a **$4.78\times$ spread** in predicted failed-SN fraction separates these two widely used prescriptions on the exact same pre-SN cores.
 - **Parameter-convention sensitivity (`E4`):** 627 cores lie in $\mu_4 M_4 \in (0.247, 0.421)$. Inserting paper Eq. (6)'s printed `(k_1, k_2) = (0.005, 0.420)` verbatim into $\mu_4 < k_1 + k_2\,\mu_4 M_4$ (intercept `0.005`, slope `0.420`) flips only **4 / 3,496 cores (`0.11%`)** relative to Zenodo `v1.1.0` (`k1=0.421` slope, `k2=0.005` intercept): `(M_CO, X_C) = (6.0, 0.11), (6.8, 0.12), (6.9, 0.12), (8.4, 0.14)` (all fail under `0.421` and explode under `0.420`). Leaving the inequality **unreversed** (`mu_4 > 0.005 + 0.420*mu_4*M_4`) instead of reversed flips **3,482 / 3,496** raw line classifications (`3,228 / 3,496` against the full Zenodo rule). *(In rev0, `scripts/verify_all.py` had accidentally passed `0.005` as slope and `0.420` as intercept, spuriously yielding `417`; fixed via keyword-only arguments and regression-tested in `scripts/tamper_suite.py`.)*
 
-*Epoch caveat:* Ertl et al. (2016) calibrated $(k_1, k_2)$ at central density $\rho_c = 5 \times 10^{10}\,\mathrm{g\,cm^{-3}}$ rather than at pre-SN infall onset; by Theorem 1, core contraction shifts these diagnostics monotonically with compactness, so the Ertl numbers on the PS20 pre-SN grid measure direct application of the criterion at $t = t_0$ (as commonly done in rapid BPS, e.g., `arXiv:2503.23856v3`).
+*Epoch caveat:* Ertl et al. (2016) calibrated $(k_1, k_2)$ at central density $\rho_c = 5 \times 10^{10}\,\mathrm{g\,cm^{-3}}$ rather than at pre-SN infall onset; as quantified in `R1`, core contraction shifts these diagnostics monotonically with compactness, so the Ertl numbers on the PS20 pre-SN grid measure direct application of the criterion at $t = t_0$ (as commonly done in rapid BPS, e.g., `arXiv:2503.23856v3`).
 
 ---
 
@@ -185,7 +189,7 @@ Thus, **no single compactness threshold separates Channel 4 from NS explosions o
 | **E5** | Maltsev+2025, lines 186 vs. 299 & Table `Tab:garching` vs. Zenodo Cell 15 | Digit transposition `3987` vs. true sum $127+121+570+169+2910 = 3897$ ($2685/3897 = 68.90\%$ vs. $67.34\%$); `s12.28` $\xi_{2.5} = 0.0312$ in Table A.1 vs. $0.03167$ in Zenodo Cell 15 ($+1.51\%$). | Minor typo |
 | **E6** | Eggenberger Andersen+2026 (`arXiv:2605.01405`), Abstract, §2, Figs. `central_density` & `mass_entropy` | $t_{\mathrm{BH}}$ span reported as $0.7\text{--}4.4\,\mathrm{s}$ (Abstract/Conclusions), $0.65\text{--}4.35\,\mathrm{s}$ (§2), and $0.7\text{--}4.1\,\mathrm{s}$ (Fig. caption). Fig. `mass_entropy` caption writes PNS "Gravitational mass" while overlaying TOV "maximum baryonic mass" $M^{\max}(s)$ (text §3.2 uses baryonic mass). | Moderate internal |
 | **E7** | Burrows+2025 (`arXiv:2412.07831v2`) vs. Karim+2026 (`arXiv:2608.18198v2`) | Model `19.56` BH mass: $3.12\,M_\odot$ (Table 1 & §4.1), $\sim 3.07\,M_\odot$ (Fig. caption), $\sim 3.0\,M_\odot$ (`2608.18198`); model `23`: $\sim 4.9$ vs. $\sim 5.0\,M_\odot$; model `40` $\xi_{1.75}$: $0.87$ vs. $0.884$; 8 NS models decrease by $0.006\text{--}0.014\,M_\odot$ (edition/cooling updates). | Minor cross-edition |
-| **E8** | O'Connor & Ott (2011) (`arXiv:1010.5550`), §5.2 (line 1759) | Prints `LS357` instead of `LS375`. | Minor typo |
+| **E8** | O'Connor & Ott (2011) (`arXiv:1010.5550`), §5.2 (lines 1758–1762) | Prints `LS357` instead of `LS375` in the rotating-model discussion reporting the opposite `LS375` rotation trend. | Minor typo |
 | **E9** | Ertl et al. (2016) (`arXiv:1503.07522`), Table 1 (lines 330–331) | Duplicate footnote label `j` for `M_fb` (mark `i`) and `t_{nu,90}`. All 5 Table 2 $M_4\mu_4$ products verify within $2.1 \times 10^{-4}$. | Minor typo |
 
 ---

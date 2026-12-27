@@ -3,15 +3,19 @@
 
 Reads ONLY the curated derived CSV tables in `data/` (zero local scratch paths,
 zero third-party .tex/tarball redistribution) and performs:
-  1. Exact analytic proofs (SymPy + 120-bit python-flint Arb) plus one
-     heuristic Leibniz-rule decomposition (not a theorem; unmeasured terms):
-     - Newtonian shell free-fall constant & pre-SN vs bounce compactness bias (T1)
-     - Heuristic competing-EOS Leibniz-rule decomposition (H2; formerly T2)
-     - Algebraic hyperbola equivalence of Maltsev+2025's reversed Ertl line (T3)
+  1. Symbolic/Arb checks (SymPy + 120-bit python-flint Arb):
+     - R1 (formerly T1): high-precision reproduction & extension of O'Connor & Ott
+       (2011, arXiv:1010.5550, Eq. 13: t_ff = 0.241 * xi_2.5^(-3/2) s) — adds extra
+       digits, 4 additional mass coordinates, density-form check, and 6-model
+       pre-SN vs bounce compactness distortion
+     - H2 (formerly T2): heuristic competing-EOS Leibniz-rule decomposition
+       (not a theorem; unmeasured terms)
+     - T3: exact algebraic hyperbola equivalence of Maltsev+2025's reversed Ertl line
   2. Exact zero-float linear separability & Farkas infeasibility certificates
      (fractions.Fraction) on published 3D CCSN simulation catalogs.
-  3. Certified 120-bit Arb analysis of O'Connor & Ott (2011) 45x4 GR1D matrix
-     (power laws, LOFO-CV, thermal-inversion detection, 56-run rotation reversal)
+  3. Re-analysis of O'Connor & Ott (2011) 45x4 GR1D matrix (power laws, LOFO-CV,
+     Table 2 LS375-vs-HShen comparisons & Table 4 percentage/slope quantification of
+     the opposite LS375 rotation trend already reported in OO11 §5.2, printed LS357)
      and cross-study EOS/code benchmarks (2011-2026).
   4. Full Patton & Sukhbold (2020) 3,496-core KEPLER grid mapping with exact
      s_c-unknown interval bounds, fallback prerequisites, disagreement/kappa
@@ -396,8 +400,11 @@ def arb_ols(x_vals: list[arb], y_vals: list[arb]) -> dict[str, object]:
     }
 
 
-def section_1_analytic_theorems() -> dict[str, object]:
-    # Theorem 1: exact free-fall constant
+def section_1_analytic_results() -> dict[str, object]:
+    # R1 (formerly Theorem 1): reproduction & extension of O'Connor & Ott (2011,
+    # arXiv:1010.5550, Eqs. 12-13: t_ff = 0.241 * xi_2.5^(-3/2) s).
+    # Adds extra Arb digits (IAU 2015 GM_sun), 4 other mass coordinates, symbolic
+    # density-form check, elasticity -b, and 6-model pre-SN vs bounce shifts.
     G, M_sym, Msun_sym, R0_sym, xi_sym, lam_sym, b_sym = sp.symbols(
         "G M M_sun R_0 xi lambda b", positive=True
     )
@@ -485,7 +492,16 @@ def section_1_analytic_theorems() -> dict[str, object]:
     m4_p = {str(u): float(Fraction(50, 21) - Fraction(1, 84) / Fraction(u)) for u in ["0.05", "0.10", "0.15", "0.20", "0.25", "0.35"]}
 
     return {
-        "theorem1_free_fall": {
+        "reproduction_1_oo11_free_fall": {
+            "is_new_theorem": False,
+            "status": "reproduction_and_extension_of_oo11_eq13_formerly_theorem1",
+            "prior_work_credit": "O'Connor & Ott (2011, arXiv:1010.5550, Eqs. 12-13) already derived t_ff = 0.241 * xi_2.5^(-3/2) s.",
+            "new_additions": [
+                "120-bit Arb enclosure with extra digits using IAU 2015 GM_sun",
+                "evaluation at 4 additional mass coordinates (1.0, 1.75, 2.0, 3.0 Msun)",
+                "symbolic equality check against mean-density free-fall form",
+                "elasticity -b and 6-model pre-SN (2001.10434) vs bounce (1010.5550) compactness distortion",
+            ],
             "sympy_shell_equals_density": True,
             "sympy_bounce_elasticity": str(elasticity),
             "A_ff_seconds_by_M_Msun": A_table,
@@ -564,7 +580,8 @@ def section_2_oo11_analysis() -> dict[str, object]:
             "Mg_max_range_Msun": [min(arb_mid(m) for m in mgs), max(arb_mid(m) for m in mgs)],
         }
 
-    # Thermal-inversion audit: LS375 vs HShen (both time and gravitational mass)
+    # Table 2 cross-EOS LS375-vs-HShen comparison (OO11 lines 1163-1174 already explained
+    # the destabilizing GR thermal mass-energy effect in LS375 vs its cold counterpart).
     time_inversions_375_vs_hshen = []
     mass_inversions_375_vs_hshen = []
     ratios_375_hshen = []
@@ -584,7 +601,9 @@ def section_2_oo11_analysis() -> dict[str, object]:
     sp_375_hs = spearmanr([x for x, _ in ratios_375_hshen], [y for _, y in ratios_375_hshen])
     sp_220_180 = spearmanr([x for x, _ in ratios_220_180], [y for _, y in ratios_220_180])
 
-    # Rotation reversal audit on u40WHW02, u50WHW02, u60WHW02
+    # Quantify percentage changes, slopes & monotonicity of OO11 §5.2's rotating-model trend
+    # (O'Connor & Ott 2011, arXiv:1010.5550, §5.2, lines 1758-1762, printed "LS357" for LS375,
+    # already reported that LS375 forms BHs faster with increasing j_{16,inf}, opposite to LS180/LS220/HShen).
     rot_summary = {}
     for prog in ["u40WHW02", "u50WHW02", "u60WHW02"]:
         rot_summary[prog] = {}
@@ -612,7 +631,8 @@ def section_2_oo11_analysis() -> dict[str, object]:
         "n_nonrot_runs": len(nonrot) * 4,
         "n_rotating_runs": len(rot),
         "eos_fits_and_boundaries": eos_stats,
-        "thermal_inversions": {
+        "thermal_cross_eos_comparisons_oo11": {
+            "prior_work_credit": "O'Connor & Ott (2011, arXiv:1010.5550, lines 1163-1174) already explained the destabilizing GR thermal mass-energy effect in LS375 relative to its cold counterpart; added here are explicit Table 2 LS375-vs-HShen pairings (s80LC06A, s120LC06A, u75WHW02) and Spearman correlations.",
             "LS375_faster_than_HShen": time_inversions_375_vs_hshen,
             "LS375_lighter_Mg_than_HShen": mass_inversions_375_vs_hshen,
             "n_paired_LS375_HShen": len(ratios_375_hshen),
@@ -620,7 +640,10 @@ def section_2_oo11_analysis() -> dict[str, object]:
             "n_paired_LS220_LS180": len(ratios_220_180),
             "spearman_xi_vs_t220_over_t180": {"rho": round(float(sp_220_180.statistic), 6), "p": float(f"{sp_220_180.pvalue:.6e}")},
         },
-        "rotation_sign_reversal": rot_summary,
+        "rotation_trend_quantification_oo11": {
+            "prior_work_credit": "O'Connor & Ott (2011, arXiv:1010.5550, §5.2, lines 1758-1762, which prints 'LS357' for LS375) already reported that LS375 forms BHs faster with increasing j_{16,inf}, opposite to LS180/LS220/HShen; added here are exact Table 4 percentage changes, linear slopes dt_BH/dj, and strict-monotonicity checks.",
+            "models": rot_summary,
+        },
     }
 
 
@@ -1069,7 +1092,7 @@ def section_5_errata_audit() -> list[dict[str, object]]:
             "paper": "O'Connor & Ott (2011), arXiv:1010.5550",
             "location": "§5.2 (line 1759)",
             "severity": "minor_typo",
-            "description": "EOS label written as 'LS357' instead of 'LS375' in the rotation discussion.",
+            "description": "EOS label written as 'LS357' instead of 'LS375' in the §5.2 rotating-model discussion (lines 1758-1762) reporting that LS375 BHs form faster with increasing spin.",
             "computed": None,
             "published": {"printed": "LS357", "intended": "LS375"},
         },
@@ -1086,7 +1109,7 @@ def section_5_errata_audit() -> list[dict[str, object]]:
 
 
 def main() -> None:
-    s1 = section_1_analytic_theorems()
+    s1 = section_1_analytic_results()
     s2 = section_2_oo11_analysis()
     s3 = section_3_ps20_grid()
     s4 = section_4_3d_benchmarks_and_separability()
@@ -1096,7 +1119,7 @@ def main() -> None:
         "problem_id": "PC-012791",
         "short_id": "PC-12791",
         "title": "Which progenitors follow each stellar black-hole birth channel?",
-        "section_1_analytic_theorems": s1,
+        "section_1_analytic_results": s1,
         "section_2_oo11_and_rotation": s2,
         "section_3_patton_sukhbold_2020_grid": s3,
         "section_4_3d_benchmarks_and_separability": s4,
@@ -1108,18 +1131,18 @@ def main() -> None:
     # Deterministic human-readable summary stdout (becomes check_output.txt)
     print("PC-012791 DIRECT-PHYSICS CERTIFIED VERIFICATION")
     print("=" * 60)
-    print(f"T1 A_ff(2.5 Msun)       : {s1['theorem1_free_fall']['A_ff_seconds_by_M_Msun']['2.5']['ball']} s (SymPy=OK)")
-    print(f"T1 preSN->bounce u75    : {s1['theorem1_free_fall']['preSN_vs_bounce_6_models'][-1]['pct_shift']:+.2f}% (lambda={s1['theorem1_free_fall']['preSN_vs_bounce_6_models'][-1]['lambda_ratio']})")
+    print(f"R1 OO11-Eq13 A_ff(2.5)  : {s1['reproduction_1_oo11_free_fall']['A_ff_seconds_by_M_Msun']['2.5']['ball']} s (reprod. + 12-digit Arb; SymPy=OK)")
+    print(f"R1 preSN->bounce u75    : {s1['reproduction_1_oo11_free_fall']['preSN_vs_bounce_6_models'][-1]['pct_shift']:+.2f}% (lambda={s1['reproduction_1_oo11_free_fall']['preSN_vs_bounce_6_models'][-1]['lambda_ratio']})")
     print(f"H2 Leibniz EOS identity : {s1['heuristic_2_competing_eos_decomposition']['sympy_leibniz_identity_verified']} (heuristic, not theorem) | s9 E_SFHo/E_DD2={s1['heuristic_2_competing_eos_decomposition']['quantitative_ratios']['rusakov26_s9_E_SFHo_over_DD2']['lower'][:8]}.. | s40 t_DD2/t_SFHo={s1['heuristic_2_competing_eos_decomposition']['quantitative_ratios']['schneider20_s40_tBH_DD2_over_SFHo']['lower'][:8]}..")
     print(f"T3 Maltsev hyperbola    : M4 > 1000/421 - 5/(421*mu4) (asymptote {s1['theorem3_maltsev_hyperbola']['asymptote_zenodo_float']} vs paper {s1['theorem3_maltsev_hyperbola']['asymptote_paper_float']})")
     print("-" * 60)
     for eos in ["LS180", "LS220", "LS375", "HShen"]:
         es = s2["eos_fits_and_boundaries"][eos]
         print(f"OO11 {eos:5s}: n_coll={es['n_collapsed']:2d} n_cens={es['n_censored_3p5s']:2d} A={es['power_law_fit']['A']['lower'][:7]} b={es['power_law_fit']['b']['lower'][:7]} R2={es['power_law_fit']['R2_loglog']['lower'][:7]} LOFO_med={es['lofo_cv_median_rel_err']:.4f} xi_3.5s={es['xi_crit_3p5s_param']['lower'][:7]}")
-    inv = s2["thermal_inversions"]
-    print(f"OO11 thermal inversions : t(LS375)<t(HShen) count={len(inv['LS375_faster_than_HShen'])} {[x['model'] for x in inv['LS375_faster_than_HShen']]}; Mg(LS375)<Mg(HShen) count={len(inv['LS375_lighter_Mg_than_HShen'])} {[x['model'] for x in inv['LS375_lighter_Mg_than_HShen']]}")
-    u40r = s2["rotation_sign_reversal"]["u40WHW02"]
-    print(f"OO11 u40 rotation d(tBH): LS180={u40r['LS180']['delta_tBH_pct']:+.2f}% LS220={u40r['LS220']['delta_tBH_pct']:+.2f}% HShen={u40r['HShen']['delta_tBH_pct']:+.2f}% LS375={u40r['LS375']['delta_tBH_pct']:+.2f}%")
+    inv = s2["thermal_cross_eos_comparisons_oo11"]
+    print(f"OO11 LS375 vs HShen     : t(LS375)<t(HShen) count={len(inv['LS375_faster_than_HShen'])} {[x['model'] for x in inv['LS375_faster_than_HShen']]}; Mg(LS375)<Mg(HShen) count={len(inv['LS375_lighter_Mg_than_HShen'])} {[x['model'] for x in inv['LS375_lighter_Mg_than_HShen']]}")
+    u40r = s2["rotation_trend_quantification_oo11"]["models"]["u40WHW02"]
+    print(f"OO11 u40 rot (sec5.2)   : LS180={u40r['LS180']['delta_tBH_pct']:+.2f}% LS220={u40r['LS220']['delta_tBH_pct']:+.2f}% HShen={u40r['HShen']['delta_tBH_pct']:+.2f}% LS375={u40r['LS375']['delta_tBH_pct']:+.2f}%")
     print("-" * 60)
     sb = s3["maltsev_sc_interval_bounds"]
     print(f"PS20 grid (n={s3['n_grid']}): Maltsev always_fail={sb['always_fail_all_sc']} always_exp={sb['always_explode_all_sc']} sc_sensitive={sb['sc_sensitive']} flips_eq6_420_vs_421={sb['flips_paper_eq6_verbatim_vs_zenodo']} flips_unrev_raw={sb['flips_unreversed_eq6_vs_reversed_raw']}")

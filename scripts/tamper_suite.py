@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adversarial tamper suite (18 targeted mutations) for PC-012791 verification.
+"""Adversarial tamper suite (19 targeted mutations) for PC-012791 verification.
 
 Each test copies `repo/` data/results or mutates a copy in an isolated temporary
 directory and verifies that `scripts/verify_all.py` (or the strict certificate
@@ -28,22 +28,24 @@ def load_summary() -> dict:
 
 def verify_summary_invariants(summary: dict, data_dir: Path) -> None:
     """Independent strict verifier of all certified claims in summary.json."""
-    # 1. Free-fall constant ball check
-    a25 = summary["section_1_analytic_theorems"]["theorem1_free_fall"]["A_ff_seconds_by_M_Msun"]["2.5"]
+    # 1. OO11 Eq. (13) reproduction constant ball check & prior-work attribution guard
+    r1 = summary["section_1_analytic_results"]["reproduction_1_oo11_free_fall"]
+    if r1["is_new_theorem"] is not False or "1010.5550" not in r1["prior_work_credit"] or "Eq" not in r1["prior_work_credit"]:
+        raise AssertionError("R1 misattributed or missing OO11 Eq. (13) credit")
+    a25 = r1["A_ff_seconds_by_M_Msun"]["2.5"]
     lo, hi = float(a25["lower"]), float(a25["upper"])
     if not (0.241039 < lo <= hi < 0.241041):
-        raise AssertionError(f"T1 A_ff(2.5) out of certified bounds: [{lo}, {hi}]")
+        raise AssertionError(f"R1 A_ff(2.5) out of certified bounds: [{lo}, {hi}]")
 
-    # 2. Theorem 1 SymPy flags & u75 bounce distortion
-    t1 = summary["section_1_analytic_theorems"]["theorem1_free_fall"]
-    if not t1["sympy_shell_equals_density"] or t1["sympy_bounce_elasticity"] != "-b":
-        raise AssertionError("T1 symbolic proof flag tampered")
-    u75 = [r for r in t1["preSN_vs_bounce_6_models"] if r["model"] == "u75WHW02"][0]
+    # 2. R1 SymPy flags & u75 bounce distortion
+    if not r1["sympy_shell_equals_density"] or r1["sympy_bounce_elasticity"] != "-b":
+        raise AssertionError("R1 symbolic proof flag tampered")
+    u75 = [r for r in r1["preSN_vs_bounce_6_models"] if r["model"] == "u75WHW02"][0]
     if abs(u75["lambda_ratio"] - (1.146 / 0.879)) > 1e-4:
-        raise AssertionError("T1 u75 bounce distortion mismatch")
+        raise AssertionError("R1 u75 bounce distortion mismatch")
 
     # 3. Heuristic Decomposition 2 (formerly Theorem 2) Leibniz identity & Rusakov+2026 ratio
-    h2 = summary["section_1_analytic_theorems"]["heuristic_2_competing_eos_decomposition"]
+    h2 = summary["section_1_analytic_results"]["heuristic_2_competing_eos_decomposition"]
     if h2["is_theorem"] is not False or h2["establishes_channel_range_shifts"] is not False:
         raise AssertionError("H2 overstated as a theorem")
     if not h2["sympy_leibniz_identity_verified"]:
@@ -53,25 +55,29 @@ def verify_summary_invariants(summary: dict, data_dir: Path) -> None:
         raise AssertionError(f"H2 s9 E_DD2/E_SFHo mismatch: {e_rat}")
 
     # 4. Theorem 3 Maltsev hyperbola asymptote exact fraction
-    t3 = summary["section_1_analytic_theorems"]["theorem3_maltsev_hyperbola"]
+    t3 = summary["section_1_analytic_results"]["theorem3_maltsev_hyperbola"]
     if Fraction(t3["asymptote_zenodo_Msun"]) != Fraction(1000, 421):
         raise AssertionError("T3 asymptote fraction mismatch")
     if Fraction(t3["asymptote_paper_Msun"]) != Fraction(50, 21):
         raise AssertionError("T3 paper asymptote mismatch")
 
-    # 5. OO11 counts & LS375 rotation reversal
+    # 5. OO11 counts, §5.2 LS375 rotation quantification & credit, and LS375-vs-HShen Table 2 comparison
     s2 = summary["section_2_oo11_and_rotation"]
     if s2["n_nonrot_progenitors"] != 45 or s2["n_nonrot_runs"] != 180 or s2["n_rotating_runs"] != 56:
         raise AssertionError("OO11 run counts tampered")
-    ls375_r = s2["rotation_sign_reversal"]["u40WHW02"]["LS375"]
+    rot_q = s2["rotation_trend_quantification_oo11"]
+    if "LS357" not in rot_q["prior_work_credit"] or "1010.5550" not in rot_q["prior_work_credit"]:
+        raise AssertionError("OO11 §5.2 LS375/LS357 rotation credit missing")
+    ls375_r = rot_q["models"]["u40WHW02"]["LS375"]
     if not ls375_r["strictly_decreasing"] or ls375_r["delta_tBH_pct"] >= 0:
-        raise AssertionError("OO11 LS375 rotation sign reversal tampered")
-    inv_t = [x["model"] for x in s2["thermal_inversions"]["LS375_faster_than_HShen"]]
+        raise AssertionError("OO11 LS375 rotation slope/percentage tampered")
+    th_c = s2["thermal_cross_eos_comparisons_oo11"]
+    inv_t = [x["model"] for x in th_c["LS375_faster_than_HShen"]]
     if "s120LC06A" not in inv_t:
-        raise AssertionError("OO11 thermal inversion s120LC06A missing")
-    inv_m = [x["model"] for x in s2["thermal_inversions"]["LS375_lighter_Mg_than_HShen"]]
+        raise AssertionError("OO11 LS375-vs-HShen entry s120LC06A missing")
+    inv_m = [x["model"] for x in th_c["LS375_lighter_Mg_than_HShen"]]
     if "u75WHW02" not in inv_m:
-        raise AssertionError("OO11 mass inversion u75WHW02 missing")
+        raise AssertionError("OO11 LS375-vs-HShen mass entry u75WHW02 missing")
 
     # 6. Exact zero-float verification of Maltsev+2025 Farkas / hyperplane certificates!
     seps = summary["section_4_3d_benchmarks_and_separability"]["maltsev25_exact_separability"]
@@ -224,37 +230,37 @@ def run_tamper_tests() -> None:
             verify_summary_invariants(d, dd)
         return _run
 
-    # 1. Corrupt A_ff(2.5) constant
+    # 1. Corrupt R1 A_ff(2.5) constant
     def t01(d, dd):
-        d["section_1_analytic_theorems"]["theorem1_free_fall"]["A_ff_seconds_by_M_Msun"]["2.5"]["lower"] = "0.240000"
-        d["section_1_analytic_theorems"]["theorem1_free_fall"]["A_ff_seconds_by_M_Msun"]["2.5"]["upper"] = "0.240001"
+        d["section_1_analytic_results"]["reproduction_1_oo11_free_fall"]["A_ff_seconds_by_M_Msun"]["2.5"]["lower"] = "0.240000"
+        d["section_1_analytic_results"]["reproduction_1_oo11_free_fall"]["A_ff_seconds_by_M_Msun"]["2.5"]["upper"] = "0.240001"
     tests.append(("T01_corrupt_A_ff_constant", make_mut(t01)))
 
     # 2. Corrupt SymPy free-fall proof flag
     def t02(d, dd):
-        d["section_1_analytic_theorems"]["theorem1_free_fall"]["sympy_shell_equals_density"] = False
-    tests.append(("T02_corrupt_T1_sympy_flag", make_mut(t02)))
+        d["section_1_analytic_results"]["reproduction_1_oo11_free_fall"]["sympy_shell_equals_density"] = False
+    tests.append(("T02_corrupt_R1_sympy_flag", make_mut(t02)))
 
     # 3. Corrupt u75 pre-SN vs bounce ratio
     def t03(d, dd):
-        for r in d["section_1_analytic_theorems"]["theorem1_free_fall"]["preSN_vs_bounce_6_models"]:
+        for r in d["section_1_analytic_results"]["reproduction_1_oo11_free_fall"]["preSN_vs_bounce_6_models"]:
             if r["model"] == "u75WHW02":
                 r["lambda_ratio"] = 1.000
     tests.append(("T03_corrupt_u75_lambda", make_mut(t03)))
 
     # 4. Corrupt Heuristic Decomposition 2 Leibniz flag
     def t04(d, dd):
-        d["section_1_analytic_theorems"]["heuristic_2_competing_eos_decomposition"]["sympy_leibniz_identity_verified"] = False
+        d["section_1_analytic_results"]["heuristic_2_competing_eos_decomposition"]["sympy_leibniz_identity_verified"] = False
     tests.append(("T04_corrupt_H2_leibniz", make_mut(t04)))
 
     # 5. Corrupt Rusakov+2026 E_DD2/E_SFHo ratio
     def t05(d, dd):
-        d["section_1_analytic_theorems"]["heuristic_2_competing_eos_decomposition"]["quantitative_ratios"]["rusakov26_s9_E_DD2_over_SFHo"]["lower"] = "0.999"
+        d["section_1_analytic_results"]["heuristic_2_competing_eos_decomposition"]["quantitative_ratios"]["rusakov26_s9_E_DD2_over_SFHo"]["lower"] = "0.999"
     tests.append(("T05_corrupt_s9_energy_ratio", make_mut(t05)))
 
     # 6. Corrupt Maltsev hyperbola exact asymptote fraction
     def t06(d, dd):
-        d["section_1_analytic_theorems"]["theorem3_maltsev_hyperbola"]["asymptote_zenodo_Msun"] = "1000/420"
+        d["section_1_analytic_results"]["theorem3_maltsev_hyperbola"]["asymptote_zenodo_Msun"] = "1000/420"
     tests.append(("T06_corrupt_T3_asymptote", make_mut(t06)))
 
     # 7. Corrupt OO11 run count
@@ -262,15 +268,15 @@ def run_tamper_tests() -> None:
         d["section_2_oo11_and_rotation"]["n_nonrot_runs"] = 176
     tests.append(("T07_corrupt_OO11_count", make_mut(t07)))
 
-    # 8. Flip LS375 rotation reversal sign
+    # 8. Flip LS375 rotation percentage sign
     def t08(d, dd):
-        d["section_2_oo11_and_rotation"]["rotation_sign_reversal"]["u40WHW02"]["LS375"]["delta_tBH_pct"] = 16.26
+        d["section_2_oo11_and_rotation"]["rotation_trend_quantification_oo11"]["models"]["u40WHW02"]["LS375"]["delta_tBH_pct"] = 16.26
     tests.append(("T08_flip_LS375_rotation_sign", make_mut(t08)))
 
-    # 9. Drop s120LC06A thermal inversion
+    # 9. Drop s120LC06A LS375-vs-HShen Table 2 comparison
     def t09(d, dd):
-        d["section_2_oo11_and_rotation"]["thermal_inversions"]["LS375_faster_than_HShen"] = []
-    tests.append(("T09_drop_LS375_thermal_inversion", make_mut(t09)))
+        d["section_2_oo11_and_rotation"]["thermal_cross_eos_comparisons_oo11"]["LS375_faster_than_HShen"] = []
+    tests.append(("T09_drop_LS375_vs_HShen_pair", make_mut(t09)))
 
     # 10. Perturb Farkas weight in Ertl 2D inseparability certificate
     def t10(d, dd):
@@ -357,6 +363,11 @@ def run_tamper_tests() -> None:
                 e["computed"]["falls_below_8p4"] = True
                 e["computed"]["inside_8p4_to_12p4_window"] = False
     tests.append(("T18_corrupt_E1_MCO_window", make_mut(t18)))
+
+    # 19. Regression: misattribute OO11 Eq. (13) reproduction R1 as a new theorem
+    def t19(d, dd):
+        d["section_1_analytic_results"]["reproduction_1_oo11_free_fall"]["is_new_theorem"] = True
+    tests.append(("T19_overstate_R1_as_new_theorem", make_mut(t19)))
 
     rejected = 0
     for name, fn in tests:
